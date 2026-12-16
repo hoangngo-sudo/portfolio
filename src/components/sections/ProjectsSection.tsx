@@ -1,9 +1,18 @@
 import type { ProjectsConfig } from "@/types/config";
+import dynamic from "next/dynamic";
 import { IconArrowFromCornerBottomRightFillDuo18 } from "nucleo-ui-fill-duo-18";
-import { ProjectDragCarousel } from "@/components/ui/ProjectDragCarousel";
-import { LiveGitHubHeatmap } from "@/components/ui/LiveGitHubHeatmap";
 import { fetchAllYearContributions, generateYearPlaceholderData, type YearContributionData } from "@/lib/github";
 import config from "@/config/portfolio.config";
+
+// Below the fold, and the two heaviest islands on the page (drag carousel, 365-cell
+// heatmap). `ssr` stays on so the HTML is unchanged and nothing pops in; splitting
+// them just keeps their JS out of the bundle that the hero has to hydrate with.
+const ProjectDragCarousel = dynamic(() =>
+  import("@/components/ui/ProjectDragCarousel").then((m) => m.ProjectDragCarousel),
+);
+const LiveGitHubHeatmap = dynamic(() =>
+  import("@/components/ui/LiveGitHubHeatmap").then((m) => m.LiveGitHubHeatmap),
+);
 
 interface Props {
   data: ProjectsConfig;

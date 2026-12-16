@@ -5,8 +5,7 @@ import config from "@/config/portfolio.config";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ThemeScript } from "@/components/providers/ThemeScript";
 import { AudioProvider } from "@/components/providers/AudioProvider";
-import { LapseProvider } from "@/components/providers/LapseProvider";
-import { InterfaceKit } from "interface-kit/react";
+import { DevToolsSlot } from "@/components/providers/DevToolsSlot";
 import "./globals.css";
 
 function colorsToProps(c: typeof config.themes.black): Record<string, string> {
@@ -67,7 +66,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" as="image" href="/skyline.webp" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -94,8 +92,7 @@ export default function RootLayout({
         <ThemeProvider>
           <AudioProvider>
             {children}
-            {process.env.NODE_ENV === "development" && <InterfaceKit />}
-            {process.env.NODE_ENV === "development" && <LapseProvider />}
+            <DevToolsSlot />
           </AudioProvider>
         </ThemeProvider>
       </body>
