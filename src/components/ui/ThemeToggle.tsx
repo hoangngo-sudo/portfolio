@@ -5,7 +5,8 @@ import { useTheme } from "@/components/providers/ThemeProvider";
 import { useWebHaptics } from "web-haptics/react";
 import { useSound } from "@web-kits/audio/react";
 import { toggleOn, toggleOff } from "@/lib/audio/minimal";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { AnimatedLabel } from "@/components/ui/AnimatedLabel";
 import { PRESS_SPRING } from "@/lib/motion-tokens";
 
 // Shake: movement that stays on screen uses ease-in-out.
@@ -29,25 +30,14 @@ export function ThemeToggle() {
   const playToggleOn = useSound(toggleOn);
   const playToggleOff = useSound(toggleOff);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const darkMeasureRef = useRef<HTMLSpanElement>(null);
-  const lightMeasureRef = useRef<HTMLSpanElement>(null);
   const lastClickRef = useRef<number>(0);
   const isTransitioning = useRef(false);
   const wipeRef = useRef(false);
   const [isShaking, setIsShaking] = useState(false);
-  const [wordWidths, setWordWidths] = useState<{ dark: number; light: number } | null>(null);
-
-  // Measure the natural text width of each word. We use dedicated
-  // unconstrained measurement spans (absolute, no inset) so they
-  // render at their intrinsic width rather than being stretched.
-  useLayoutEffect(() => {
-    if (darkMeasureRef.current && lightMeasureRef.current) {
-      setWordWidths({
-        dark: darkMeasureRef.current.scrollWidth,
-        light: lightMeasureRef.current.scrollWidth,
-      });
-    }
-  }, []);
+  // Set on the first click; until then label changes (the post-hydration
+  // correction to a saved theme) swap without animating.
+  const [hasSwitched, setHasSwitched] = useState(false);
+  const nextLabel = theme === "dark" ? "Light" : "Dark";
 
   const handleClick = async () => {
     // Guard: ignore clicks during active page wipe
@@ -69,6 +59,7 @@ export function ThemeToggle() {
 
     // Normal click → haptic + toggle
     haptic.trigger("medium");
+    setHasSwitched(true);
 
     const newTheme = theme === "dark" ? "light" : "dark";
 
@@ -125,49 +116,15 @@ export function ThemeToggle() {
       className="inline-flex cursor-pointer items-center gap-1 rounded-md btn-natural btn-natural-accent px-4 py-2 text-sm focus-ring select-none"
     >
       <span>Switch</span>
-      <span
-        className="relative inline-block text-left"
-        style={{
-          width: wordWidths
-            ? wordWidths[theme === "dark" ? "light" : "dark"]
-            : "auto",
-          transition: reduced ? "none" : "width 250ms ease-out",
-        }}
-      >
-        {/* Measurement-only: absolute but unconstrained (no inset), so
-            scrollWidth returns the natural text width of each word. */}
-        <span ref={darkMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Dark</span>
-        <span ref={lightMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Light</span>
-        {/* Invisible in-flow sizer: matches the destination word so the
-            container has proper height and a correct starting width. */}
-        <span aria-hidden="true" className="invisible">
-          {theme === "dark" ? "Light" : "Dark"}
-        </span>
-        {/* Layer 1: "Dark", visible when offering to switch to dark (current = light) */}
-        <span
-          aria-hidden={theme === "dark"}
-          className="absolute inset-0"
-          style={{
-            opacity: theme === "light" ? 1 : 0,
-            filter: theme === "light" ? "blur(0px)" : "blur(2px)",
-            transition: reduced ? "none" : "opacity 250ms ease-out, filter 250ms ease-out",
-          }}
-        >
-          Dark
-        </span>
-        {/* Layer 2: "Light", visible when offering to switch to light (current = dark) */}
-        <span
-          aria-hidden={theme === "light"}
-          className="absolute inset-0"
-          style={{
-            opacity: theme === "dark" ? 1 : 0,
-            filter: theme === "dark" ? "blur(0px)" : "blur(2px)",
-            transition: reduced ? "none" : "opacity 250ms ease-out, filter 250ms ease-out",
-          }}
-        >
-          Light
-        </span>
-      </span>
+      {/* Same label swap as the email chip's "Copied!": the old word slides out
+          right with a blur while the new one slides in from the side the page
+          wipe comes from (dark from the right, light from the left). Animates
+          only after a click, so the post-hydration correction is instant. */}
+      <AnimatedLabel
+        label={nextLabel}
+        enterFrom={nextLabel === "Light" ? "right" : "left"}
+        instant={!!reduced || !hasSwitched}
+      />
     </motion.button>
   );
 }
