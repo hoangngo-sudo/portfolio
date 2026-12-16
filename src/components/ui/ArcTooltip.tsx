@@ -63,13 +63,13 @@ export function ArcTooltip({ label, isHovered, x }: ArcTooltipProps) {
             className="flex flex-col items-center"
             style={{ filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.25))" }}
           >
-            <div className="rounded-md bg-dark-bg-alt px-2.5 py-1.5 text-xs">
-              <div className="text-base font-bold text-text-primary">
+            <div className="rounded-md bg-surface-raised px-2.5 py-1.5 text-xs">
+              <div className="text-base font-bold text-content-primary">
                 {label}
               </div>
             </div>
             {/* Triangle tip */}
-            <div className="-mt-px h-0 w-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-dark-bg-alt" />
+            <div className="-mt-px h-0 w-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-surface-raised" />
           </div>
             </motion.div>
           </div>

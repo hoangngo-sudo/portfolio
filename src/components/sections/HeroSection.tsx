@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import config from "@/config/portfolio.config";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Chip } from "@/components/ui/Chip";
-import { SearchOverlay } from "@/components/ui/SearchOverlay";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { CardStack } from "@/components/ui/CardStack";
 import { StaggeredBlurText } from "@/components/ui/StaggeredBlurText";
@@ -44,7 +43,7 @@ const fadeInLate: Variants = {
 };
 
 export function HeroSection() {
-  const { meta, nav, features, hero } = config;
+  const { meta, nav, hero } = config;
   const shouldReduceMotion = useReducedMotion();
   const haptic = useWebHaptics();
   const clock = useLocalClock();
@@ -65,7 +64,10 @@ export function HeroSection() {
   const navContent = (
     <>
       {nav.links.map((link) => (
-        <div key={link.label} className="button-group__item">
+        <div
+          key={link.label}
+          className={link.highlight ? "rainbow-shell button-group__item" : "button-group__item"}
+        >
           <Chip
             label={link.label}
             href={link.href}
@@ -78,14 +80,13 @@ export function HeroSection() {
           />
         </div>
       ))}
-      {features.searchOverlay && <SearchOverlay />}
     </>
   );
 
   return (
     <section
       key={pathname}
-      className="relative flex min-h-screen flex-col items-center justify-center bg-dark-bg px-[5%] py-16 text-center">
+      className="relative flex min-h-screen flex-col items-center justify-center bg-surface px-[5%] py-16 text-center">
       {/* ThemeToggle */}
       <motion.div
         className="absolute right-4 top-4 z-10"
@@ -99,7 +100,7 @@ export function HeroSection() {
       <div className="flex w-full flex-col items-center">
         {/* Clock */}
         {clock && (
-          <div className="mb-3 flex items-center justify-center text-xs font-medium tracking-[2px] text-text-secondary tabular-nums">
+          <div className="mb-3 flex items-center justify-center font-pixel text-xs tracking-[2px] text-content-secondary tabular-nums">
             <StaggeredBlurText
               as="span"
               text={clock}
@@ -123,7 +124,7 @@ export function HeroSection() {
           duration={0.55}
           blurAmount={10}
           yOffset={0}
-          className="mb-4 max-w-2xl text-center font-heading text-4xl font-bold tracking-tight text-white md:text-6xl"
+          className="mb-4 max-w-2xl text-center font-heading text-4xl font-bold tracking-tight text-content-primary md:text-6xl"
         />
 
         {/* Nav chips: follow headline */}
@@ -132,7 +133,7 @@ export function HeroSection() {
           initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"
         >
-          <div className="button-group flex flex-wrap items-center justify-center gap-3 text-text-secondary">
+          <div className="button-group flex flex-wrap items-center justify-center gap-3 text-content-secondary">
             {navContent}
           </div>
         </motion.div>

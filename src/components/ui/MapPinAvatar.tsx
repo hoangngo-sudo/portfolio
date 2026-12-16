@@ -36,8 +36,8 @@ export function MapPinAvatar({
           <circle cx="12" cy="12" r="8" />
         </clipPath>
         <filter id={shadowId} x="-20%" y="-10%" width="140%" height="130%">
-          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="var(--shadow-color, #0000000f)" floodOpacity="1" />
-          <feDropShadow dx="0" dy="3" stdDeviation="2" floodColor="var(--shadow-color, #0000000f)" floodOpacity="0.7" />
+          <feDropShadow dx="0" dy="1" stdDeviation="1.5" floodColor="var(--shadow-light, #0000000f)" floodOpacity="1" />
+          <feDropShadow dx="0" dy="3" stdDeviation="2" floodColor="var(--shadow-light, #0000000f)" floodOpacity="0.7" />
         </filter>
       </defs>
 

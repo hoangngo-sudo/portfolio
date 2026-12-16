@@ -29,9 +29,9 @@ import { useRef, useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
 import { useSound } from "@web-kits/audio/react";
 import { pop } from "@/lib/audio/minimal";
-import Image from "next/image";
 import type { MobilePhoto } from "@/types/config";
 import { EASE_OUT_CUBIC } from "@/lib/motion-tokens";
+import { photoSources } from "@/lib/photos";
 
 /* Settings: all spring params in one place */
 const SETTINGS = {
@@ -179,6 +179,7 @@ function StackCard({
   const liRef = useRef<HTMLLIElement>(null);
   const [loaded, setLoaded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { srcSet } = photoSources(image.src);
 
   const handleDragEnd = (_: unknown, { offset, velocity }: PanInfo) => {
     const swipe = swipePower(offset.x, velocity.x);
@@ -226,15 +227,24 @@ function StackCard({
           }}
           aria-hidden="true"
         />
-        <Image
-          className="absolute inset-0 h-full w-full select-none touch-none object-cover"
-          src={image.src}
-          alt={`Portrait photo ${position + 1}`}
-          fill
-          sizes="(max-width: 1024px) 55vw, 220px"
-          onPointerDown={(e) => e.preventDefault()}
-          onLoad={() => setLoaded(true)}
-        />
+        <picture>
+          {srcSet && (
+            <source
+              type="image/webp"
+              srcSet={srcSet}
+              sizes="(max-width: 1024px) 55vw, 220px"
+            />
+          )}
+          <img
+            className="absolute inset-0 h-full w-full select-none touch-none object-cover"
+            src={image.src}
+            alt={`Portrait photo ${position + 1}`}
+            draggable={false}
+            decoding="async"
+            onPointerDown={(e) => e.preventDefault()}
+            onLoad={() => setLoaded(true)}
+          />
+        </picture>
       </div>
     </motion.li>
   );

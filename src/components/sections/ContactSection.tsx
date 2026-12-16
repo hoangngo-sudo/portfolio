@@ -46,7 +46,7 @@ export function ContactSection({ data }: Props) {
   return (
     <section
       id="contact"
-      className="fixed inset-0 z-0 overflow-hidden bg-dark-bg text-text-primary"
+      className="fixed inset-0 z-0 overflow-hidden bg-surface text-content-on-image"
     >
       <SkylineBackground />
 
@@ -79,7 +79,7 @@ export function ContactSection({ data }: Props) {
 
         {/* Footer text */}
         <div
-          className="pointer-events-none absolute bottom-0 left-[5vw] translate-y-1/8 select-none font-heading text-4xl font-bold tracking-tight leading-none text-text-primary"
+          className="pointer-events-none absolute bottom-0 left-[5vw] translate-y-1/8 select-none font-heading text-4xl font-bold tracking-tight leading-none text-content-on-image"
           aria-hidden="true"
         >
           Open To Work

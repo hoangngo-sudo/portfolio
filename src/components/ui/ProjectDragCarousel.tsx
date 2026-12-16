@@ -5,7 +5,7 @@ import type { ProjectItem } from "@/types/config";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { ProjectCommitsWidget } from "@/components/ui/ProjectCommitsWidget";
 import { TagPill } from "@/components/ui/TagPill";
-import { getSkillIconId, getCustomIcon } from "@/lib/icons";
+import { getIcon } from "@/lib/icons";
 
 interface Props {
   items: ProjectItem[];
@@ -102,7 +102,7 @@ export function ProjectDragCarousel({ items }: Props) {
       draggable={false}
       role="region"
       aria-label="Project carousel"
-      className="scrollbar-hide flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1 select-none"
+      className="scrollbar-hide -mt-1 flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pt-1 pb-1 select-none"
       style={{
         cursor: "grab",
         touchAction: "pan-x",
@@ -124,14 +124,14 @@ export function ProjectDragCarousel({ items }: Props) {
           href={project.href || "#"}
           target={project.href ? "_blank" : undefined}
           rel={project.href ? "noopener noreferrer" : undefined}
-          className="group flex w-75 shrink-0 flex-col rounded-xl bg-card-bg p-5 dm-elevation-2 transition-transform duration-150 ease-out active:scale-[0.97] md:w-80 lg:w-80"
+          className="group flex w-75 shrink-0 flex-col rounded-xl bg-surface-card p-5 elevation-2 transition-transform duration-150 ease-out active:scale-[0.97] md:w-80 lg:w-80"
           style={{ scrollSnapAlign: "start" }}
         >
           {project.repo && <ProjectCommitsWidget repo={project.repo} />}
-          <h3 className="mb-1 text-balance text-base font-semibold text-text-primary">
+          <h3 className="mb-1 text-balance text-base font-semibold text-content-primary">
             {project.title}
           </h3>
-          <p className="mb-3 flex-1 text-sm text-text-secondary">
+          <p className="mb-3 flex-1 text-sm text-content-secondary">
             {project.description}
           </p>
           {project.tags && project.tags.length > 0 && (
@@ -140,8 +140,7 @@ export function ProjectDragCarousel({ items }: Props) {
                 <TagPill
                   key={tag}
                   tag={tag}
-                  iconId={getSkillIconId(tag)}
-                  customIcon={getCustomIcon(tag)}
+                  icon={getIcon(tag)}
                 />
               ))}
             </div>

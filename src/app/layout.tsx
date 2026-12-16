@@ -1,28 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { allo, geistPixel } from "@/fonts";
 import config from "@/config/portfolio.config";
+import { THEME_NAMES } from "@/config/themes.generated";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ThemeScript } from "@/components/providers/ThemeScript";
 import { AudioProvider } from "@/components/providers/AudioProvider";
-import { LapseProvider } from "@/components/providers/LapseProvider";
-import { InterfaceKit } from "interface-kit/react";
+import { DevToolsSlot } from "@/components/providers/DevToolsSlot";
 import "./globals.css";
 
-function colorsToProps(c: typeof config.themes.black): Record<string, string> {
-  return {
-    accent: c.accent,
-    "accent-light": c.accentLight,
-    "accent-pale": c.accentPale,
-    link: c.link,
-    "dark-bg": c.darkBg,
-    "dark-bg-alt": c.darkBgAlt,
-    "light-bg": c.lightBg,
-    "light-bg-alt": c.lightBgAlt,
-  };
-}
-
-const themeInitScript = `(function(){try{var themes=${JSON.stringify({ black: colorsToProps(config.themes.black), blue: colorsToProps(config.themes.blue) })};var t=localStorage.getItem('portfolio-theme')||'${config.themes.default}';var c=themes[t]||themes['${config.themes.default}'];var s=document.documentElement.style;for(var k in c){s.setProperty('--'+k,c[k])}}catch(e){}})()`;
+// Runs before first paint: a saved choice wins, otherwise follow the OS
+// setting. The default theme is only used if this script throws. Sets
+// data-theme; the CSS does the rest.
+const themeInitScript = `(function(){var d='${config.themes.default}';try{var n=${JSON.stringify(THEME_NAMES)};var t=localStorage.getItem('portfolio-theme');if(n.indexOf(t)<0){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme',d)}})()`;
 
 export const viewport: Viewport = {
   viewportFit: "cover",
@@ -63,11 +53,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${allo.variable} ${geistPixel.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <link rel="preload" as="image" href="/skyline.webp" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -87,15 +76,14 @@ export default function RootLayout({
         {/* Skip to content link for accessibility */}
         <a
           href="#main-content"
-          className="fixed top-0 left-0 z-200 -translate-y-full bg-dark-bg-alt px-4 py-2 text-sm text-white motion-safe:transition-transform focus:translate-y-0"
+          className="fixed top-0 left-0 z-200 -translate-y-full bg-surface-button px-4 py-2 text-sm text-white motion-safe:transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
         <ThemeProvider>
           <AudioProvider>
             {children}
-            {process.env.NODE_ENV === "development" && <InterfaceKit />}
-            {process.env.NODE_ENV === "development" && <LapseProvider />}
+            <DevToolsSlot />
           </AudioProvider>
         </ThemeProvider>
       </body>

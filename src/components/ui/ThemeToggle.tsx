@@ -5,10 +5,11 @@ import { useTheme } from "@/components/providers/ThemeProvider";
 import { useWebHaptics } from "web-haptics/react";
 import { useSound } from "@web-kits/audio/react";
 import { toggleOn, toggleOff } from "@/lib/audio/minimal";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { AnimatedLabel } from "@/components/ui/AnimatedLabel";
 import { PRESS_SPRING } from "@/lib/motion-tokens";
 
-// Shake: on-screen movement uses ease-in-out per Easing Blueprint.
+// Shake: movement that stays on screen uses ease-in-out.
 // Spring only supports 2 keyframes; tween with ease-in-out-cubic
 // handles the 6-frame oscillation naturally.
 const SHAKE_TRANSITION = {
@@ -29,25 +30,14 @@ export function ThemeToggle() {
   const playToggleOn = useSound(toggleOn);
   const playToggleOff = useSound(toggleOff);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const blackMeasureRef = useRef<HTMLSpanElement>(null);
-  const blueMeasureRef = useRef<HTMLSpanElement>(null);
   const lastClickRef = useRef<number>(0);
   const isTransitioning = useRef(false);
   const wipeRef = useRef(false);
   const [isShaking, setIsShaking] = useState(false);
-  const [wordWidths, setWordWidths] = useState<{ black: number; blue: number } | null>(null);
-
-  // Measure the natural text width of each word. We use dedicated
-  // unconstrained measurement spans (absolute, no inset) so they
-  // render at their intrinsic width rather than being stretched.
-  useLayoutEffect(() => {
-    if (blackMeasureRef.current && blueMeasureRef.current) {
-      setWordWidths({
-        black: blackMeasureRef.current.scrollWidth,
-        blue: blueMeasureRef.current.scrollWidth,
-      });
-    }
-  }, []);
+  // Set on the first click; until then label changes (the post-hydration
+  // correction to a saved theme) swap without animating.
+  const [hasSwitched, setHasSwitched] = useState(false);
+  const nextLabel = theme === "dark" ? "Light" : "Dark";
 
   const handleClick = async () => {
     // Guard: ignore clicks during active page wipe
@@ -69,11 +59,12 @@ export function ThemeToggle() {
 
     // Normal click → haptic + toggle
     haptic.trigger("medium");
+    setHasSwitched(true);
 
-    const newTheme = theme === "black" ? "blue" : "black";
+    const newTheme = theme === "dark" ? "light" : "dark";
 
-    // Play toggle sound: ascending for blue, descending for black
-    if (newTheme === "blue") playToggleOn();
+    // Play toggle sound: ascending for light, descending for dark
+    if (newTheme === "light") playToggleOn();
     else playToggleOff();
 
     // Track transition window for double-click detection
@@ -112,8 +103,7 @@ export function ThemeToggle() {
     <motion.button
       ref={btnRef}
       role="button"
-      aria-pressed={theme === "black"}
-      aria-label={`Switch ${theme === "black" ? "to blue" : "to black"} theme`}
+      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
       suppressHydrationWarning
       onClick={handleClick}
       whileTap={reduced ? undefined : { scale: 0.96 }}
@@ -126,49 +116,15 @@ export function ThemeToggle() {
       className="inline-flex cursor-pointer items-center gap-1 rounded-md btn-natural btn-natural-accent px-4 py-2 text-sm focus-ring select-none"
     >
       <span>Switch</span>
-      <span
-        className="relative inline-block text-left"
-        style={{
-          width: wordWidths
-            ? wordWidths[theme === "black" ? "blue" : "black"]
-            : "auto",
-          transition: reduced ? "none" : "width 250ms ease-out",
-        }}
-      >
-        {/* Measurement-only: absolute but unconstrained (no inset), so
-            scrollWidth returns the natural text width of each word. */}
-        <span ref={blackMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Black</span>
-        <span ref={blueMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Blue</span>
-        {/* Invisible in-flow sizer: matches the destination word so the
-            container has proper height and a correct starting width. */}
-        <span aria-hidden="true" className="invisible">
-          {theme === "black" ? "Blue" : "Black"}
-        </span>
-        {/* Layer 1: "Black", visible when offering to switch to black (current = blue) */}
-        <span
-          aria-hidden={theme === "black"}
-          className="absolute inset-0"
-          style={{
-            opacity: theme === "blue" ? 1 : 0,
-            filter: theme === "blue" ? "blur(0px)" : "blur(2px)",
-            transition: reduced ? "none" : "opacity 250ms ease-out, filter 250ms ease-out",
-          }}
-        >
-          Black
-        </span>
-        {/* Layer 2: "Blue", visible when offering to switch to blue (current = black) */}
-        <span
-          aria-hidden={theme === "blue"}
-          className="absolute inset-0"
-          style={{
-            opacity: theme === "black" ? 1 : 0,
-            filter: theme === "black" ? "blur(0px)" : "blur(2px)",
-            transition: reduced ? "none" : "opacity 250ms ease-out, filter 250ms ease-out",
-          }}
-        >
-          Blue
-        </span>
-      </span>
+      {/* Same label swap as the email chip's "Copied!": the old word slides out
+          right with a blur while the new one slides in from the side the page
+          wipe comes from (dark from the right, light from the left). Animates
+          only after a click, so the post-hydration correction is instant. */}
+      <AnimatedLabel
+        label={nextLabel}
+        enterFrom={nextLabel === "Light" ? "right" : "left"}
+        instant={!!reduced || !hasSwitched}
+      />
     </motion.button>
   );
 }

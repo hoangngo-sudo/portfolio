@@ -32,19 +32,19 @@ const WIDTHS = [68, 50, 58];
 
 function SkeletonCommits() {
   return (
-    <div className="mb-4 rounded-lg bg-black/40 px-4 py-3">
+    <div className="mb-4 rounded-lg bg-surface-inset px-4 py-3">
       {/* Header */}
       <div className="mb-2.5 flex items-center gap-1.5">
-        <div className="h-3 w-3 rounded-full bg-white/[0.07]" />
-        <div className="h-2.5 w-20 rounded bg-white/[0.07]" />
+        <div className="h-3 w-3 rounded-full bg-content-primary/[0.07]" />
+        <div className="h-2.5 w-20 rounded bg-content-primary/[0.07]" />
       </div>
       {/* Rows */}
       <div className="flex flex-col gap-2 skeleton-pulse" aria-hidden="true">
         {WIDTHS.map((w, i) => (
           <div key={i} className="flex items-center gap-2">
-            <div className="h-2.5 w-10 shrink-0 rounded bg-white/5" />
-            <div className="h-2.5 flex-1 rounded bg-white/[0.07]" style={{ width: `${w}%` }} />
-            <div className="h-2.5 w-6 shrink-0 rounded bg-white/5" />
+            <div className="h-2.5 w-10 shrink-0 rounded bg-content-primary/5" />
+            <div className="h-2.5 flex-1 rounded bg-content-primary/[0.07]" style={{ width: `${w}%` }} />
+            <div className="h-2.5 w-6 shrink-0 rounded bg-content-primary/5" />
           </div>
         ))}
       </div>
@@ -56,10 +56,10 @@ function CommitList({ commits }: { commits: RecentCommit[] }) {
   const reducedMotion = useReducedMotion();
 
   return (
-    <div className="mb-4 rounded-lg bg-black/40 px-4 py-3">
+    <div className="mb-4 rounded-lg bg-surface-inset px-4 py-3">
       {/* Header */}
       <div className="mb-2.5 flex items-center gap-1.5">
-        <span className="text-xs font-mono text-text-muted-dark">
+        <span className="text-xs font-mono text-content-tertiary">
           Recent Commit
         </span>
       </div>
@@ -77,18 +77,18 @@ function CommitList({ commits }: { commits: RecentCommit[] }) {
               delay: reducedMotion ? 0 : i * 0.06,
             }}
           >
-            <span className="shrink-0 select-none text-xs leading-none font-mono text-text-muted-dark">
+            <span className="shrink-0 select-none text-xs leading-none font-mono text-content-tertiary">
               {c.sha.slice(0, 7)}
             </span>
             <span
-              className="flex-1 truncate text-xs leading-snug text-text-secondary"
+              className="flex-1 truncate text-xs leading-snug text-content-secondary"
               title={c.message}
             >
               {c.message}
             </span>
             <time
               dateTime={c.date}
-              className="shrink-0 font-mono text-xs text-text-muted-dark"
+              className="shrink-0 font-mono text-xs text-content-tertiary"
             >
               {formatRelativeDate(c.date)}
             </time>

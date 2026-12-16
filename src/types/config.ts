@@ -1,13 +1,4 @@
-export interface ThemeColors {
-  accent: string;
-  accentLight: string;
-  accentPale: string;
-  link: string;
-  darkBg: string;
-  darkBgAlt: string;
-  lightBg: string;
-  lightBgAlt: string;
-}
+import type { ThemeName } from "@/config/themes.generated";
 
 export type Direction = "left" | "right";
 
@@ -34,9 +25,7 @@ export interface PortfolioConfig {
   };
 
   themes: {
-    black: ThemeColors;
-    blue: ThemeColors;
-    default: "black" | "blue";
+    default: ThemeName;
   };
 
   nav: {
@@ -45,6 +34,8 @@ export interface PortfolioConfig {
       href: string;
       external?: boolean;
       download?: string;
+      /** Wrap this link in the rainbow glow shell. Use on one link at most. */
+      highlight?: boolean;
     }>;
   };
 
@@ -62,7 +53,6 @@ export interface PortfolioConfig {
   };
 
   features: {
-    searchOverlay: boolean;
     scrollProgress: boolean;
     backToTop: boolean;
     githubHeatmap: boolean;
@@ -90,7 +80,6 @@ export interface GlobeConfig {
   heading: string;
   markers?: GlobeMarker[];
   arcs?: GlobeArc[];
-  atmosphereColor?: string;      // default: "oklch(0.711 0.156 251)"
   atmosphereIntensity?: number;  // default: 20
   autoRotateSpeed?: number;      // default: 0.3
   arcColor?: [number, number, number]; // default arc RGB color

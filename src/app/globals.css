@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tokens.generated.css";
 
 /* Register spotlight coords as typed properties so style recalculation
    is scoped to the card subtree and doesn't cascade to unrelated elements */
@@ -14,89 +15,10 @@
   initial-value: -9999px;
 }
 
-:root {
-  --accent: oklch(0.72 0.09 252);
-  --accent-light: oklch(0.76 0.08 252);
-  --accent-pale: oklch(0.958 0.035 252);
-  --link: oklch(0.353 0.103 252);
-  --dark-bg: oklch(0.181 0.028 252);
-  --dark-bg-alt: oklch(0.277 0.077 252);
-  --light-bg: oklch(0.989 0.008 252);
-  --light-bg-alt: oklch(0.978 0.014 252);
-
-  /* Derived tokens */
-  --text-primary: oklch(0.942 0.009 258.3);
-  --text-secondary: oklch(0.855 0.019 258.4);
-  --text-muted: oklch(0.551 0.023 264.4);
-  --text-muted-dark: oklch(0.674 0.024 260.7);
-  --ink-primary: oklch(0.21 0.032 264.7);
-  --ink-body: oklch(0.278 0.03 256.8);
-  --ink-muted: oklch(0.446 0.026 256.8);
-
-  --card-bg: color-mix(in oklch, var(--accent) 6%, var(--dark-bg-alt));
-  --card-border: color-mix(in oklch, var(--accent) 10%, oklch(0 0 0 / 0.01));
-  --card-hover: color-mix(in oklch, var(--accent) 15%, oklch(0 0 0 / 0.01));
-  --chip-border: color-mix(in oklch, var(--accent) 25%, oklch(0 0 0 / 0.01));
-  --chip-hover-bg: color-mix(in oklch, var(--accent) 10%, oklch(0 0 0 / 0.01));
-
-  /* Easing tokens */
-  --expo-out: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* Shadow elevation tokens */
-  --dm-hi-mid:    rgba(255, 255, 255, 0.05);
-  --dm-ring-base: rgba(255, 255, 255, 0.02);
-  --dm-drop:      rgba(0, 0, 0, 0.18);
-  --shadow-color: rgb(0 0 0 / 0.06);
-}
-
-/* Map CSS vars into Tailwind v4 theme */
-@theme inline {
-  --color-accent: var(--accent);
-  --color-accent-light: var(--accent-light);
-  --color-accent-pale: var(--accent-pale);
-  --color-link: var(--link);
-  --color-dark-bg: var(--dark-bg);
-  --color-dark-bg-alt: var(--dark-bg-alt);
-  --color-light-bg: var(--light-bg);
-  --color-light-bg-alt: var(--light-bg-alt);
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-muted: var(--text-muted);
-  --color-text-muted-dark: var(--text-muted-dark);
-  --color-ink-primary: var(--ink-primary);
-  --color-ink-body: var(--ink-body);
-  --color-ink-muted: var(--ink-muted);
-  --color-card-bg: var(--card-bg);
-  --color-card-border: var(--card-border);
-  --color-card-hover: var(--card-hover);
-  --color-chip-border: var(--chip-border);
-  --color-chip-hover-bg: var(--chip-hover-bg);
-  --font-heading: var(--font-geist-sans);
-  --font-body: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-/* Increased contrast: widen the foreground/background lightness gap for the
-   muted tiers so text stays readable for users who request more contrast.
-   Light-surface muted goes darker (7.35:1), dark-surface muted goes lighter
-   (8.36:1). */
-@media (prefers-contrast: more) {
-  :root {
-    --text-muted: oklch(0.446 0.026 256.8);
-    --text-muted-dark: oklch(0.763 0.025 256.1);
-    --ink-muted: oklch(0.373 0.031 259.7);
-  }
-}
-
-/* Chip border brightens on dark backgrounds */
-.bg-dark-bg {
-  --chip-border: color-mix(in oklch, var(--accent) 25%, oklch(1 0 0 / 0.01));
-}
-
 /* Base styles */
 body {
-  background: var(--light-bg);
-  color: var(--ink-body);
+  background: var(--surface);
+  color: var(--content-secondary);
   font-family: var(--font-body), sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -126,6 +48,13 @@ html {
   border-radius: 999px;
 }
 
+/* Flip a monochrome logo so it stays visible: black logos turn white on the
+   dark theme, white logos turn black on the light theme (tag icons). */
+:root:not([data-theme="light"]) .invert-in-dark,
+[data-theme="light"] .invert-in-light {
+  filter: invert(1);
+}
+
 /* Scrollbar hide utility */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -135,29 +64,16 @@ html {
   display: none;
 }
 
-/* Elevation 2 for dark mode */
-.dm-elevation-2 {
-  box-shadow:
-    inset 0 1px 0 0        var(--dm-hi-mid),
-    inset 0 0 0 1px        var(--dm-ring-base),
-          0 0 0 1px        rgba(0,0,0,0.06),
-          0 1px 1px -0.5px var(--dm-drop),
-          0 3px 3px -1.5px var(--dm-drop);
-}
-
-/* Elevation 2 for light mode */
+/* Elevation 2: the shadow stack comes from the active theme (DESIGN.md,
+   themes.*.shadows.elevation-2), so one class works in Dark and Light. */
 .elevation-2 {
-  box-shadow:
-    0px 0px 0px 1px var(--shadow-color),
-    0px 1px 1px -0.5px var(--shadow-color),
-    0px 3px 3px -1.5px var(--shadow-color);
+  box-shadow: var(--shadow-elevation-2);
 }
 
 /* Natural-light button: shared text treatment — white, variable weight 575,
    and a half-pixel letterpress text-shadow — plus a brightness hover/press.
    The surface (background gradient + elevation shadow) lives in
-   .btn-natural-accent. The original Paper-blue surface was removed because
-   no component uses it. */
+   .btn-natural-accent. */
 .btn-natural {
   --btn-natural-text-shadow: rgb(0 0 0 / 0.35);
 
@@ -166,22 +82,22 @@ html {
   text-shadow: 0 0.5px 0 var(--btn-natural-text-shadow);
 }
 
-/* Theme button surface: the old dark surface (dark-bg-alt) with the
-   dm-elevation-2 shadow stack, keeping the ambient top-light vertical
-   gradient and the letterpress text treatment from .btn-natural.
-   Shadow stack mirrors .dm-elevation-2 so it stays in the elevation system. */
+/* Button surface: surface-button (dark in both themes) with the dark
+   elevation stack, keeping the ambient top-light vertical gradient and the
+   letterpress text treatment from .btn-natural. The shadow is the dark stack
+   in both themes because the button itself is always dark. */
 .btn-natural-accent {
-  --btn-natural-from: color-mix(in oklch, var(--dark-bg-alt) 85%, oklch(1 0 0));
-  --btn-natural-to: color-mix(in oklch, var(--dark-bg-alt) 93%, oklch(0 0 0));
+  --btn-natural-from: color-mix(in oklch, var(--surface-button) 85%, oklch(1 0 0));
+  --btn-natural-to: color-mix(in oklch, var(--surface-button) 93%, oklch(0 0 0));
 
-  background-color: var(--dark-bg-alt);
+  background-color: var(--surface-button);
   background-image: linear-gradient(180deg, var(--btn-natural-from) 0%, var(--btn-natural-to) 100%);
   box-shadow:
-    inset 0 1px 0 0 var(--dm-hi-mid),
-    inset 0 0 0 1px var(--dm-ring-base),
+    inset 0 1px 0 0 var(--shadow-dark-highlight),
+    inset 0 0 0 1px var(--shadow-dark-ring),
           0 0 0 1px rgba(0, 0, 0, 0.06),
-          0 1px 1px -0.5px var(--dm-drop),
-          0 3px 3px -1.5px var(--dm-drop);
+          0 1px 1px -0.5px var(--shadow-dark-drop),
+          0 3px 3px -1.5px var(--shadow-dark-drop);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -194,7 +110,9 @@ html {
   filter: brightness(0.96);
 }
 
-/* Search rainbow glow shell */
+/* Rainbow glow shell: wraps the highlighted hero Chip (nav link with
+   highlight: true). --shell-rad matches Chip's rounded-lg so the glow
+   stays concentric with the chip inside it. */
 @property --rainbow-rotation {
   syntax: "<angle>";
   inherits: false;
@@ -206,51 +124,45 @@ html {
 }
 
 .rainbow-shell {
-  --shell-rad: 9999px;
+  --shell-rad: var(--radius-lg);
   --shell-pad: 6px;
   --shell-glow-rad: calc(var(--shell-rad) + var(--shell-pad));
   display: inline-block;
   position: relative;
   border-radius: var(--shell-glow-rad);
   padding: var(--shell-pad);
-  background: rgb(255 255 255 / 0.06);
+  background: var(--glow-shell);
   isolation: isolate;
 }
 
+/* Rotating glow. Every hue shares one OKLCH lightness and chroma (per theme,
+   from DESIGN.md), so no color reads heavier than another as it turns and the
+   glow stays even on all four sides. Hex stops first as a fallback for
+   browsers without oklch(). */
 .rainbow-shell::before {
   content: "";
   position: absolute;
   inset: 4px;
-  border-radius: var(--shell-glow-rad);
+  /* Concentric with the shell: 4px in, so 4px less radius. */
+  border-radius: calc(var(--shell-glow-rad) - 4px);
   background: conic-gradient(
     from var(--rainbow-rotation),
-    #8b5cf6,
-    #3b82f6,
-    #22c55e,
-    #eab308,
-    #f97316,
-    #ef4444,
-    #8b5cf6
+    #8b5cf6, #3b82f6, #22c55e, #eab308, #f97316, #ef4444, #8b5cf6
   );
-  filter: blur(8px);
+  background: conic-gradient(
+    in oklch from var(--rainbow-rotation),
+    oklch(var(--glow-lightness) var(--glow-chroma) 300),
+    oklch(var(--glow-lightness) var(--glow-chroma) 240),
+    oklch(var(--glow-lightness) var(--glow-chroma) 180),
+    oklch(var(--glow-lightness) var(--glow-chroma) 120),
+    oklch(var(--glow-lightness) var(--glow-chroma) 60),
+    oklch(var(--glow-lightness) var(--glow-chroma) 0),
+    oklch(var(--glow-lightness) var(--glow-chroma) -60)
+  );
+  filter: blur(var(--glow-blur));
   z-index: -2;
   animation: rainbow-rotate 5s linear infinite;
   will-change: filter;
-}
-
-.rainbow-shell::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: calc(var(--shell-glow-rad) + 1px);
-  background: radial-gradient(
-    circle at center,
-    transparent 70%,
-    rgb(100 100 100 / 0.08) 85%,
-    rgb(255 255 255 / 0.35) 97%,
-    rgb(255 255 255 / 0.35) 100%
-  );
-  z-index: -1;
 }
 
 /* Skeleton loading pulse */
@@ -271,7 +183,7 @@ html {
 
 @media (hover: hover) and (pointer: fine) {
   .rainbow-shell:hover::before {
-    filter: blur(12px);
+    filter: blur(calc(var(--glow-blur) + 4px));
   }
 }
 
@@ -285,7 +197,8 @@ html {
 /* Hovering any .button-group__item blurs siblings via CSS cascade.
    Higher-specificity :hover on the hovered child overrides the group blur.
    Focus-visible provides a subtler 2px blur for keyboard navigation.
-   Subtle values (3px/2px) per Emil's "Speed Over Delight" principle. */
+   Values stay small (3px/2px) so the blur hints at focus without slowing
+   anyone down. */
 
 .button-group {
   isolation: isolate;
@@ -364,41 +277,41 @@ html {
 
 /* Shared focus-visible ring. Use on all interactive elements */
 .focus-ring {
-  @apply focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-bg focus-visible:outline-none;
+  @apply focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none;
 }
 
 /* Shared hover transition. Use as inline style value or CSS variable */
 :root {
-  --hover-transition: background-color 150ms cubic-bezier(0.215, 0.61, 0.355, 1), color 150ms cubic-bezier(0.215, 0.61, 0.355, 1), filter 150ms cubic-bezier(0.215, 0.61, 0.355, 1);
+  --hover-transition: background-color 150ms var(--ease-out-cubic), color 150ms var(--ease-out-cubic), filter 150ms var(--ease-out-cubic);
 }
 
 /* Diagonal Wipe Theme Transition */
 /* Uses View Transitions API with 45° clip-path polygon reveal.
-   Direction: black expands from top-right, blue expands from bottom-left.
+   Direction: dark expands from top-right, light expands from bottom-left.
    Gated by .diagonal-wipe-transition class on <html>. */
 html.diagonal-wipe-transition::view-transition-group(root) {
   animation-duration: 0.7s;
-  animation-timing-function: var(--expo-out);
+  animation-timing-function: var(--ease-expo-out);
 }
 
 html.diagonal-wipe-transition::view-transition-new(root) {
-  animation-name: reveal-blue;
+  animation-name: reveal-light;
   animation-fill-mode: both;
 }
 
 html.diagonal-wipe-transition::view-transition-old(root),
-html[data-theme="black"].diagonal-wipe-transition::view-transition-old(root) {
+html[data-theme="dark"].diagonal-wipe-transition::view-transition-old(root) {
   animation: none;
   animation-fill-mode: both;
   z-index: -1;
 }
 
-html[data-theme="black"].diagonal-wipe-transition::view-transition-new(root) {
-  animation-name: reveal-black;
+html[data-theme="dark"].diagonal-wipe-transition::view-transition-new(root) {
+  animation-name: reveal-dark;
   animation-fill-mode: both;
 }
 
-@keyframes reveal-black {
+@keyframes reveal-dark {
   from {
     clip-path: polygon(50% -71%, -50% 71%, -50% 71%, 50% -71%);
   }
@@ -407,7 +320,7 @@ html[data-theme="black"].diagonal-wipe-transition::view-transition-new(root) {
   }
 }
 
-@keyframes reveal-blue {
+@keyframes reveal-light {
   from {
     clip-path: polygon(171% 50%, 50% 171%, 50% 171%, 171% 50%);
   }

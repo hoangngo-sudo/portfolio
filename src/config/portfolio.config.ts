@@ -1,4 +1,5 @@
 import type { PortfolioConfig } from "@/types/config";
+import { DEFAULT_THEME } from "@/config/themes.generated";
 
 const config: PortfolioConfig = {
   meta: {
@@ -9,33 +10,12 @@ const config: PortfolioConfig = {
     ogImage: "/og.png",
   },
 
-  themes: {
-    black: {
-      accent: "oklch(0.72 0 0)",
-      accentLight: "oklch(0.76 0 0)",
-      accentPale: "oklch(0.961 0 0)",
-      link: "oklch(0.375 0 0)",
-      darkBg: "oklch(0.162 0 0)",
-      darkBgAlt: "oklch(0.254 0 0)",
-      lightBg: "oklch(0.993 0 0)",
-      lightBgAlt: "oklch(0.982 0 0)",
-    },
-    blue: {
-      accent: "oklch(0.72 0.09 252)",
-      accentLight: "oklch(0.76 0.08 252)",
-      accentPale: "oklch(0.958 0.035 252)",
-      link: "oklch(0.353 0.103 252)",
-      darkBg: "oklch(0.181 0.028 252)",
-      darkBgAlt: "oklch(0.277 0.077 252)",
-      lightBg: "oklch(0.989 0.008 252)",
-      lightBgAlt: "oklch(0.978 0.014 252)",
-    },
-    default: "blue",
-  },
+  // Theme colors live in DESIGN.md (generated into themes.generated.ts).
+  themes: { default: DEFAULT_THEME },
 
   nav: {
     links: [
-      { label: "Resume", href: "/resume" },
+      { label: "Resume", href: "/resume", highlight: true },
       { label: "About Me", href: "#synopsis" },
       { label: "Projects", href: "#projects" },
       { label: "Skills", href: "#skills" },
@@ -85,7 +65,6 @@ const config: PortfolioConfig = {
             labelLng: 175,
           },
         ],
-        atmosphereColor: "oklch(0.72 0.09 252)",
         atmosphereIntensity: 15,
         autoRotateSpeed: 0.3,
 
@@ -101,18 +80,32 @@ const config: PortfolioConfig = {
       viewAllUrl: "https://github.com/hoangngo-sudo",
       items: [
         {
-          title: "portfolio",
-            description: "A config-driven developer portfolio built with Next.js 16, Base UI, Tailwind CSS v4, and Motion.",
-          repo: "hoangngo-sudo/portfolio",
-          tags: ["TypeScript", "Next.js", "BaseUI", "TailwindCSS", "Motion"],
-          href: "https://github.com/hoangngo-sudo/portfolio",
+          title: "FaithfulMed",
+            description: "Five Gemini agents rewrite clinical notes for patients.",
+          repo: "hoangngo-sudo/FaithfulMed",
+          tags: ["Python", "Gemini", "Google ADK", "ChromaDB", "Streamlit"],
+          href: "https://github.com/hoangngo-sudo/FaithfulMed",
         },
         {
-          title: "drincatuic",
-            description: "Student retreat event page.",
-          repo: "hoangngo-sudo/drincatuic",
-          tags: ["HTML", "CSS", "Javascript", "Webpack", "Supabase", "GSAP"],
-          href: "https://github.com/hoangngo-sudo/drincatuic",
+          title: "ChiStay",
+            description: "Look up reported incidents near a Chicago address on a map, then compare saved places side by side before you visit.",
+          repo: "hoangngo-sudo/ChiStay",
+          tags: ["HTML", "CSS", "JavaScript", "Mapbox", "Paper"],
+          href: "https://github.com/hoangngo-sudo/ChiStay",
+        },
+        {
+          title: "drinc",
+            description: "Landing page prototype for a student club at UIC.",
+          repo: "hoangngo-sudo/drinc",
+          tags: ["HTML", "CSS", "JavaScript", "Paper"],
+          href: "https://github.com/hoangngo-sudo/drinc",
+        },
+        {
+          title: "portfolio",
+            description: "A config-driven developer portfolio built with Next.js 16, Tailwind CSS v4, and Motion.",
+          repo: "hoangngo-sudo/portfolio",
+          tags: ["TypeScript", "Next.js", "TailwindCSS", "Motion"],
+          href: "https://github.com/hoangngo-sudo/portfolio",
         },
         {
           title: "purpleit",
@@ -121,13 +114,6 @@ const config: PortfolioConfig = {
           tags: ["React", "Vite", "Javascript", "Supabase", "Bootstrap", "Motion"],
           href: "https://github.com/hoangngo-sudo/purpleit",
         },
-        {
-          title: "the-morytale",
-            description: "Narrative storytelling in an interactive application.",
-          repo: "hoangngo-sudo/the-morytale",
-          tags: ["React", "TypeScript", "Node.js", "Express", "MongoDB", "Python"],
-          href: "https://github.com/hoangngo-sudo/the-morytale",
-        }
       ],
     },
 
@@ -264,7 +250,6 @@ const config: PortfolioConfig = {
   },
 
   features: {
-    searchOverlay: true,
     scrollProgress: true,
     backToTop: true,
     githubHeatmap: true,

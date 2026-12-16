@@ -42,7 +42,7 @@ yarn-error.log*
 .next
 docs
 plans
-
+.ai-devkit.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts

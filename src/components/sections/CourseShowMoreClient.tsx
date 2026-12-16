@@ -76,16 +76,16 @@ export function CourseShowMoreClient({ data }: Props) {
       <SpotlightCard
         key={course.code}
         spotlightSize={60}
-        className="rounded-xl bg-card-bg p-4 dm-elevation-2"
+        className="rounded-xl bg-surface-card p-4 elevation-2"
       >
-        <p className="text-sm font-semibold text-text-primary">
+        <p className="text-sm font-semibold text-content-primary">
           {course.code}{" "}
-          <span className="font-normal text-text-secondary">
+          <span className="font-normal text-content-secondary">
             {course.name}
           </span>
         </p>
         {course.description && (
-          <p className="mt-1 text-xs text-text-muted-dark">{course.description}</p>
+          <p className="mt-1 text-xs text-content-tertiary">{course.description}</p>
         )}
       </SpotlightCard>
     ),
@@ -117,7 +117,7 @@ export function CourseShowMoreClient({ data }: Props) {
           return (
             <div key={category.label}>
               {category.label && (
-                <h3 className="mb-4 text-xs uppercase tracking-wider text-text-muted-dark">
+                <h3 className="mb-4 text-xs uppercase tracking-wider text-content-tertiary">
                   {category.label}
                 </h3>
               )}
