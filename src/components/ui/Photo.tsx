@@ -1,21 +1,20 @@
-﻿"use client";
+"use client";
 
-import { Ref, forwardRef, useMemo, useState } from "react";
-import Image, { ImageProps } from "next/image";
+import { useMemo, useState } from "react";
 import { motion, useMotionValue, useReducedMotion } from "motion/react";
 import { useWebHaptics } from "web-haptics/react";
 import { useSound } from "@web-kits/audio/react";
 import { pop } from "@/lib/audio/minimal";
 import type { Direction } from "@/types/config";
 import { ArcTooltip } from "@/components/ui/ArcTooltip";
+import { photoSources } from "@/lib/photos";
 
 /*
- * 
  * Photos respond to drag by following the cursor freely and
  * snapping back to origin on release (dragSnapToOrigin).
  * No momentum, crisp spring return.
  *   whileHover: scale 1.1, rotateZ +/-2 deg, zIndex 9999
- *     → ease transition, 200ms (standard UI, Emil rule #3)
+ *     → ease transition, 200ms (standard UI feedback)
  *   whileTap:   scale 1.2, zIndex 9999
  *     → ease transition, 120ms (micro-interaction)
  *   whileDrag:  scale 1.1, zIndex 9999
@@ -26,18 +25,14 @@ import { ArcTooltip } from "@/components/ui/ArcTooltip";
  *
  *   Hit area    = entire photo surface (drag prop)
  *   Cancel area = ArcTooltip label (stopPropagation)
- *   MotionImage = motion.create(forwardRef(Image))
  *   x, y motion = mouse offset for ArcTooltip spring
+ *
+ * The image is a plain <picture> rather than next/image: this project exports
+ * statically with `images.unoptimized`, so next/image emits no srcset and the
+ * browser always fetched the full-resolution file. The markup below is layout-
+ * identical (absolute fill of the same box, same object-fit); only the file the
+ * browser chooses is smaller.
  */
-
-const MotionImage = motion.create(
-  forwardRef(function MotionImage(
-    { alt, ...props }: ImageProps,
-    ref: Ref<HTMLImageElement>,
-  ) {
-    return <Image ref={ref} alt={alt} {...props} />;
-  }),
-);
 
 function getRandomNumberInRange(min: number, max: number): number {
   return Math.random() * (max - min) + min;
@@ -72,6 +67,7 @@ export function Photo({
   const playPop = useSound(pop);
   const [isHovered, setIsHovered] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const { srcSet } = photoSources(src);
 
   function handleMouse(event: React.MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -138,15 +134,19 @@ export function Photo({
       draggable={false}
       tabIndex={0}
     >
-      <MotionImage
-        className="rounded-lg object-cover"
-        src={src}
-        alt={alt}
-        fill
-        sizes="220px"
-        draggable={false}
-        style={{ outline: "1px solid rgba(255, 255, 255, 0.1)" }}
-      />
+      <picture>
+        {srcSet && <source type="image/webp" srcSet={srcSet} sizes="220px" />}
+        <img
+          className="absolute inset-0 h-full w-full rounded-lg object-cover"
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          draggable={false}
+          decoding="async"
+          style={{ outline: "1px solid rgba(255, 255, 255, 0.1)" }}
+        />
+      </picture>
       {/* Cancel zone: tooltip label does NOT initiate drag */}
       {label && (
         <div onPointerDown={(e) => e.stopPropagation()}>
