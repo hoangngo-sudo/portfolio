@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { allo, geistPixel } from "@/fonts";
 import config from "@/config/portfolio.config";
 import { THEME_NAMES } from "@/config/themes.generated";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
@@ -53,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${allo.variable} ${geistPixel.variable} ${GeistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

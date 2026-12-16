@@ -22,7 +22,7 @@ export function SectionWrapper({ id, children, className = "" }: SectionWrapperP
 
 export function Overline({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-2 text-xs font-medium tracking-[2px] text-content-tertiary">
+    <p className="mb-2 font-pixel text-xs tracking-[2px] text-content-tertiary">
       {children}
     </p>
   );

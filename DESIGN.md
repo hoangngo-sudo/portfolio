@@ -79,9 +79,10 @@ themes:
 
 typography:
   fonts:
-    heading: var(--font-geist-sans)
-    body: var(--font-geist-sans)
+    heading: var(--font-allo)
+    body: var(--font-allo)
     mono: var(--font-geist-mono)
+    pixel: var(--font-geist-pixel)
   sizes: [xs, sm, base, xl, 3xl, 4xl, 6xl]
   weights: [normal, medium, semibold, bold]
 
@@ -155,7 +156,10 @@ Contrast on surface / surface-card. Dark theme, then light theme.
 
 Tailwind's default scale, limited to `text-xs`, `text-sm`, `text-base`, `text-xl`,
 `text-3xl`, `text-4xl`, `text-6xl`. Weights: `font-normal`, `font-medium`,
-`font-semibold`, `font-bold`. One family, Geist Sans, with Geist Mono for code.
+`font-semibold`, `font-bold`. One family, Allo (variable, 300–700), for headings
+and body. Geist Mono for code and commit hashes. `font-pixel` (Geist Pixel, one
+weight) only on short tracked labels: the hero clock and section overlines.
+Never on sentences; it is hard to read past a few words.
 
 ## Shape
 

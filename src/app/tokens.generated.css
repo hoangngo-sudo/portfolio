@@ -94,7 +94,8 @@
   --color-content-on-image: var(--content-on-image);
   --color-accent: var(--accent);
   --color-link: var(--link);
-  --font-heading: var(--font-geist-sans);
-  --font-body: var(--font-geist-sans);
+  --font-heading: var(--font-allo);
+  --font-body: var(--font-allo);
   --font-mono: var(--font-geist-mono);
+  --font-pixel: var(--font-geist-pixel);
 }

@@ -34,7 +34,7 @@ export async function ProjectsSection({ data }: Props) {
       <div className="mx-auto max-w-6xl px-[5%] pt-16 md:pt-20">
         <div className="flex items-baseline justify-between">
           <div>
-            <p className="mb-2 text-xs font-medium tracking-[2px] text-content-tertiary">
+            <p className="mb-2 font-pixel text-xs tracking-[2px] text-content-tertiary">
               {data.overline}
             </p>
             <h2 className="mb-8 text-balance font-heading text-3xl font-bold tracking-tight text-content-primary md:text-4xl">
