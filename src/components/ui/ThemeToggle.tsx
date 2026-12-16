@@ -8,7 +8,7 @@ import { toggleOn, toggleOff } from "@/lib/audio/minimal";
 import { useLayoutEffect, useRef, useState } from "react";
 import { PRESS_SPRING } from "@/lib/motion-tokens";
 
-// Shake: on-screen movement uses ease-in-out per Easing Blueprint.
+// Shake: movement that stays on screen uses ease-in-out.
 // Spring only supports 2 keyframes; tween with ease-in-out-cubic
 // handles the 6-frame oscillation naturally.
 const SHAKE_TRANSITION = {
@@ -29,22 +29,22 @@ export function ThemeToggle() {
   const playToggleOn = useSound(toggleOn);
   const playToggleOff = useSound(toggleOff);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const blackMeasureRef = useRef<HTMLSpanElement>(null);
-  const blueMeasureRef = useRef<HTMLSpanElement>(null);
+  const darkMeasureRef = useRef<HTMLSpanElement>(null);
+  const lightMeasureRef = useRef<HTMLSpanElement>(null);
   const lastClickRef = useRef<number>(0);
   const isTransitioning = useRef(false);
   const wipeRef = useRef(false);
   const [isShaking, setIsShaking] = useState(false);
-  const [wordWidths, setWordWidths] = useState<{ black: number; blue: number } | null>(null);
+  const [wordWidths, setWordWidths] = useState<{ dark: number; light: number } | null>(null);
 
   // Measure the natural text width of each word. We use dedicated
   // unconstrained measurement spans (absolute, no inset) so they
   // render at their intrinsic width rather than being stretched.
   useLayoutEffect(() => {
-    if (blackMeasureRef.current && blueMeasureRef.current) {
+    if (darkMeasureRef.current && lightMeasureRef.current) {
       setWordWidths({
-        black: blackMeasureRef.current.scrollWidth,
-        blue: blueMeasureRef.current.scrollWidth,
+        dark: darkMeasureRef.current.scrollWidth,
+        light: lightMeasureRef.current.scrollWidth,
       });
     }
   }, []);
@@ -70,10 +70,10 @@ export function ThemeToggle() {
     // Normal click → haptic + toggle
     haptic.trigger("medium");
 
-    const newTheme = theme === "black" ? "blue" : "black";
+    const newTheme = theme === "dark" ? "light" : "dark";
 
-    // Play toggle sound: ascending for blue, descending for black
-    if (newTheme === "blue") playToggleOn();
+    // Play toggle sound: ascending for light, descending for dark
+    if (newTheme === "light") playToggleOn();
     else playToggleOff();
 
     // Track transition window for double-click detection
@@ -112,8 +112,7 @@ export function ThemeToggle() {
     <motion.button
       ref={btnRef}
       role="button"
-      aria-pressed={theme === "black"}
-      aria-label={`Switch ${theme === "black" ? "to blue" : "to black"} theme`}
+      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
       suppressHydrationWarning
       onClick={handleClick}
       whileTap={reduced ? undefined : { scale: 0.96 }}
@@ -130,43 +129,43 @@ export function ThemeToggle() {
         className="relative inline-block text-left"
         style={{
           width: wordWidths
-            ? wordWidths[theme === "black" ? "blue" : "black"]
+            ? wordWidths[theme === "dark" ? "light" : "dark"]
             : "auto",
           transition: reduced ? "none" : "width 250ms ease-out",
         }}
       >
         {/* Measurement-only: absolute but unconstrained (no inset), so
             scrollWidth returns the natural text width of each word. */}
-        <span ref={blackMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Black</span>
-        <span ref={blueMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Blue</span>
+        <span ref={darkMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Dark</span>
+        <span ref={lightMeasureRef} aria-hidden="true" className="absolute invisible whitespace-nowrap">Light</span>
         {/* Invisible in-flow sizer: matches the destination word so the
             container has proper height and a correct starting width. */}
         <span aria-hidden="true" className="invisible">
-          {theme === "black" ? "Blue" : "Black"}
+          {theme === "dark" ? "Light" : "Dark"}
         </span>
-        {/* Layer 1: "Black", visible when offering to switch to black (current = blue) */}
+        {/* Layer 1: "Dark", visible when offering to switch to dark (current = light) */}
         <span
-          aria-hidden={theme === "black"}
+          aria-hidden={theme === "dark"}
           className="absolute inset-0"
           style={{
-            opacity: theme === "blue" ? 1 : 0,
-            filter: theme === "blue" ? "blur(0px)" : "blur(2px)",
+            opacity: theme === "light" ? 1 : 0,
+            filter: theme === "light" ? "blur(0px)" : "blur(2px)",
             transition: reduced ? "none" : "opacity 250ms ease-out, filter 250ms ease-out",
           }}
         >
-          Black
+          Dark
         </span>
-        {/* Layer 2: "Blue", visible when offering to switch to blue (current = black) */}
+        {/* Layer 2: "Light", visible when offering to switch to light (current = dark) */}
         <span
-          aria-hidden={theme === "blue"}
+          aria-hidden={theme === "light"}
           className="absolute inset-0"
           style={{
-            opacity: theme === "black" ? 1 : 0,
-            filter: theme === "black" ? "blur(0px)" : "blur(2px)",
+            opacity: theme === "dark" ? 1 : 0,
+            filter: theme === "dark" ? "blur(0px)" : "blur(2px)",
             transition: reduced ? "none" : "opacity 250ms ease-out, filter 250ms ease-out",
           }}
         >
-          Blue
+          Light
         </span>
       </span>
     </motion.button>

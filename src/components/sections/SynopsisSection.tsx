@@ -12,12 +12,12 @@ interface Props {
 
 export function SynopsisSection({ data }: Props) {
   return (
-    <SectionWrapper id="synopsis" variant="light">
+    <SectionWrapper id="synopsis">
       <div className="grid gap-10 md:grid-cols-[1.1fr_1.4fr]">
         <div>
           <Overline>{data.overline}</Overline>
           <SectionHeading>{data.heading}</SectionHeading>
-          <p className="mb-6 text-pretty leading-relaxed text-ink-muted">{data.body}</p>
+          <p className="mb-6 text-pretty leading-relaxed text-content-tertiary">{data.body}</p>
 
           {data.links && data.links.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -27,7 +27,7 @@ export function SynopsisSection({ data }: Props) {
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-link underline-offset-4 hover:underline"
+                  className="text-sm text-link underline decoration-content-tertiary underline-offset-4 hover:decoration-current"
                 >
                   {link.label}
                 </a>

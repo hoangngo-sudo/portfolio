@@ -19,7 +19,7 @@ interface Props {
 
 export function CoursesSection({ data }: Props) {
   return (
-    <SectionWrapper id="courses" variant="dark">
+    <SectionWrapper id="courses">
       <Overline>{data.overline}</Overline>
       <SectionHeading>{data.heading}</SectionHeading>
 

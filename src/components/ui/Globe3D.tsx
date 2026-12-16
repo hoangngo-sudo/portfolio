@@ -9,6 +9,7 @@ import { useSound } from "@web-kits/audio/react";
 import { click, pop, hover } from "@/lib/audio/minimal";
 import { colorToRgb } from "@/lib/color";
 import type { GlobeArc, GlobeMarker } from "@/types/config";
+import type { ThemeName } from "@/config/themes.generated";
 
 const THETA = 0.2; // tilt (radians)
 // cobe internal: ee = 0.8 (globe radius)
@@ -62,27 +63,28 @@ interface Props {
   autoRotateSpeed?: number;
   arcWidth?: number;
   arcHeight?: number;
-  theme?: "blue" | "black";
+  theme?: ThemeName;
 }
 
 export function Globe3D({
   markers,
   arcs,
-  atmosphereColor = "oklch(0.711 0.156 251)",
+  atmosphereColor = "oklch(0.72 0 0)",
   autoRotateSpeed = 0.3,
   arcWidth,
   arcHeight,
-  theme = "blue",
+  theme = "dark",
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const avatarRefs = useRef<(HTMLDivElement | null)[]>([]);
   const arcLabelRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const pinColor = theme === "blue"
-    ? "oklch(0.4 0.05 252)"
-    : "oklch(0.4 0 0)";
-  const pinColorGl: [number, number, number] = theme === "blue"
-    ? [0.204, 0.290, 0.384]
+  // Neutral globe in both themes: a dark globe with light pins on the dark
+  // theme, a light globe with dark pins on the light theme.
+  const isDark = theme === "dark";
+  const pinColor = isDark ? "oklch(0.855 0 0)" : "oklch(0.4 0 0)";
+  const pinColorGl: [number, number, number] = isDark
+    ? [0.75, 0.75, 0.75]
     : [0.063, 0.063, 0.063];
   const phiRef = useRef(0);
   // Cache container dimensions read once (+ ResizeObserver), never in rAF
@@ -127,23 +129,25 @@ export function Globe3D({
       height: hRef.current * 2,
       phi: phiRef.current,
       theta: THETA,
-      dark: 0,
-      diffuse: 1.3,
+      dark: isDark ? 1 : 0,
+      diffuse: isDark ? 1.2 : 1.3,
       mapSamples: 20000,
-      mapBrightness: 7,
+      mapBrightness: isDark ? 6 : 7,
       mapBaseBrightness: 0.00,
-      baseColor: [atmo[0] * 0.08 + 0.92, atmo[1] * 0.08 + 0.92, atmo[2] * 0.08 + 0.92],
+      baseColor: isDark
+        ? [0.3, 0.3, 0.3]
+        : [atmo[0] * 0.08 + 0.92, atmo[1] * 0.08 + 0.92, atmo[2] * 0.08 + 0.92],
       markerColor: pinColorGl,
-      glowColor: [atmo[0] * 0.55 + 0.45, atmo[1] * 0.55 + 0.45, atmo[2] * 0.55 + 0.45],
+      glowColor: isDark
+        ? [0.22, 0.22, 0.22]
+        : [atmo[0] * 0.55 + 0.45, atmo[1] * 0.55 + 0.45, atmo[2] * 0.55 + 0.45],
       arcs: arcs?.map((a) => ({
         from: a.from,
         to: a.to,
         color: a.color,
         id: a.id,
       })),
-      arcColor: (theme === "black"
-        ? [0.4, 0.4, 0.4] as number[]
-        : [atmo[0] * 0.8 + 0.2, atmo[1] * 0.8 + 0.2, atmo[2] * 0.8 + 0.2]) as [number, number, number],
+      arcColor: (isDark ? [0.75, 0.75, 0.75] : [0.4, 0.4, 0.4]) as [number, number, number],
       arcWidth: arcWidth ?? 0.5,
       arcHeight: arcHeight ?? 0.3,
       // Endpoint dots at each arc's from/to, rendered by cobe in the same
@@ -323,7 +327,7 @@ export function Globe3D({
       globe.destroy();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [atmosphereColor, autoRotateSpeed, arcWidth, arcHeight]);
+  }, [atmosphereColor, autoRotateSpeed, arcWidth, arcHeight, isDark]);
 
   return (
     <div ref={containerRef} className="relative w-full aspect-square touch-none select-none">
@@ -368,8 +372,9 @@ export function Globe3D({
             className="pointer-events-none absolute left-0 top-0 z-10 whitespace-nowrap rounded-full px-2 py-0.5 text-xs opacity-0 backdrop-blur-sm"
             style={{
               willChange: "transform, opacity",
-              color: theme === "blue" ? "oklch(0.921 0.063 252)" : "oklch(0.863 0 0)",
-              backgroundColor: theme === "blue" ? "oklch(0.4 0.05 252 / 0.92)" : "oklch(0.254 0 0 / 0.92)",
+              // Inverse of the globe so the label reads on top of it.
+              color: isDark ? "oklch(0.21 0 0)" : "oklch(0.863 0 0)",
+              backgroundColor: isDark ? "oklch(0.855 0 0 / 0.92)" : "oklch(0.254 0 0 / 0.92)",
             }}
           >
             {arc.label}

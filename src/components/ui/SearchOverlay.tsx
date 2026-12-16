@@ -104,13 +104,13 @@ export function SearchOverlay() {
                 haptic.trigger("medium");
                 setOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full btn-natural btn-natural-accent px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-bg focus-visible:outline-none select-none"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full btn-natural btn-natural-accent px-4 py-2 text-sm focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none select-none"
               whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
               transition={springTransition}
             >
               <IconMagnifierSparkle2FillDuo18 size={14} />
               Search
-              <kbd className="hidden items-center justify-center rounded-md bg-white/10 px-1.5 py-1 text-[10px] font-medium leading-none text-text-secondary sm:inline-flex">
+              <kbd className="hidden items-center justify-center rounded-md bg-white/10 px-1.5 py-1 text-[10px] font-medium leading-none text-content-secondary sm:inline-flex">
                 Ctrl K
               </kbd>
             </motion.button>
@@ -120,19 +120,19 @@ export function SearchOverlay() {
 
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-100 bg-black/60 backdrop-blur-sm" />
-        <Dialog.Popup aria-label="Search" className="fixed top-[15%] left-1/2 z-101 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 rounded-xl border border-card-border bg-dark-bg-alt p-0 shadow-2xl">
-          <div className="flex items-center gap-3 border-b border-card-border px-4 py-3">
-            <IconMagnifierSparkle2FillDuo18 size={18} className="shrink-0 text-text-muted-dark" />
+        <Dialog.Popup aria-label="Search" className="fixed top-[15%] left-1/2 z-101 w-[calc(100vw-2rem)] max-w-lg -translate-x-1/2 rounded-xl border border-border-card bg-surface-raised p-0 shadow-2xl">
+          <div className="flex items-center gap-3 border-b border-border-card px-4 py-3">
+            <IconMagnifierSparkle2FillDuo18 size={18} className="shrink-0 text-content-tertiary" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search"
               placeholder="Search skills, projects, courses..."
-              className="flex-1 bg-transparent text-base text-text-primary outline-none placeholder:text-text-muted-dark"
+              className="flex-1 bg-transparent text-base text-content-primary outline-none placeholder:text-content-tertiary"
               autoFocus
             />
-            <Dialog.Close className="rounded px-2 py-1 text-xs text-text-muted-dark transition-colors duration-150 ease-out hover:bg-card-hover hover:text-text-primary">
+            <Dialog.Close className="rounded px-2 py-1 text-xs text-content-tertiary transition-colors duration-150 ease-out hover:bg-surface-card-hover hover:text-content-primary">
               ESC
             </Dialog.Close>
           </div>
@@ -140,7 +140,7 @@ export function SearchOverlay() {
           <div className="max-h-[60vh] overflow-y-auto p-2">
             {query.trim() && results.length === 0 && (
               <div className="px-3 py-6 text-center">
-                <p className="text-sm text-text-muted-dark">
+                <p className="text-sm text-content-tertiary">
                   No results for &ldquo;{query}&rdquo;
                 </p>
                 <button
@@ -154,14 +154,14 @@ export function SearchOverlay() {
             )}
 
             {!query.trim() && (
-              <p className="px-3 py-6 text-center text-sm text-text-muted-dark">
+              <p className="px-3 py-6 text-center text-sm text-content-tertiary">
                 Start typing to search...
               </p>
             )}
 
             {Array.from(grouped.entries()).map(([section, items]) => (
               <div key={section} className="mb-2">
-                <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-text-muted-dark">
+                <p className="px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-content-tertiary">
                   {section}
                 </p>
                 {items.map((item, i) => (
@@ -170,14 +170,14 @@ export function SearchOverlay() {
                     onClick={() => handleSelect(item)}
                     whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                     transition={shouldReduceMotion ? { duration: 0 } : springTransition}
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-150 ease-out hover:bg-card-hover"
+                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-150 ease-out hover:bg-surface-card-hover"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-text-primary">
+                      <p className="truncate text-sm font-medium text-content-primary">
                         {item.title}
                       </p>
                       {item.description && (
-                        <p className="truncate text-xs text-text-muted-dark">
+                        <p className="truncate text-xs text-content-tertiary">
                           {item.description}
                         </p>
                       )}

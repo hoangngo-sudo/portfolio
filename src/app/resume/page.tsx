@@ -55,7 +55,7 @@ export default function ResumePage() {
   }, [html]);
 
   return (
-    <section className="relative flex min-h-screen flex-col items-center overflow-hidden bg-dark-bg px-[5%] pt-24 pb-32">
+    <section className="relative flex min-h-screen flex-col items-center overflow-hidden bg-surface px-[5%] pt-24 pb-32">
       <motion.div
         className="absolute right-4 top-4 z-30"
         variants={fadeIn}
@@ -66,7 +66,7 @@ export default function ResumePage() {
       </motion.div>
 
       {error ? (
-        <p className="text-text-muted-dark">
+        <p className="text-content-tertiary">
           Could not load resume. Place <code className="text-accent">resume.docx</code> in the{" "}
           <code className="text-accent">public/</code> folder.
         </p>

@@ -124,14 +124,14 @@ export function ProjectDragCarousel({ items }: Props) {
           href={project.href || "#"}
           target={project.href ? "_blank" : undefined}
           rel={project.href ? "noopener noreferrer" : undefined}
-          className="group flex w-75 shrink-0 flex-col rounded-xl bg-card-bg p-5 dm-elevation-2 transition-transform duration-150 ease-out active:scale-[0.97] md:w-80 lg:w-80"
+          className="group flex w-75 shrink-0 flex-col rounded-xl bg-surface-card p-5 elevation-2 transition-transform duration-150 ease-out active:scale-[0.97] md:w-80 lg:w-80"
           style={{ scrollSnapAlign: "start" }}
         >
           {project.repo && <ProjectCommitsWidget repo={project.repo} />}
-          <h3 className="mb-1 text-balance text-base font-semibold text-text-primary">
+          <h3 className="mb-1 text-balance text-base font-semibold text-content-primary">
             {project.title}
           </h3>
-          <p className="mb-3 flex-1 text-sm text-text-secondary">
+          <p className="mb-3 flex-1 text-sm text-content-secondary">
             {project.description}
           </p>
           {project.tags && project.tags.length > 0 && (

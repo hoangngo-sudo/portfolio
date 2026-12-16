@@ -1,4 +1,5 @@
 import type { PortfolioConfig } from "@/types/config";
+import { DEFAULT_THEME } from "@/config/themes.generated";
 
 const config: PortfolioConfig = {
   meta: {
@@ -9,29 +10,8 @@ const config: PortfolioConfig = {
     ogImage: "/og.png",
   },
 
-  themes: {
-    black: {
-      accent: "oklch(0.72 0 0)",
-      accentLight: "oklch(0.76 0 0)",
-      accentPale: "oklch(0.961 0 0)",
-      link: "oklch(0.375 0 0)",
-      darkBg: "oklch(0.162 0 0)",
-      darkBgAlt: "oklch(0.254 0 0)",
-      lightBg: "oklch(0.993 0 0)",
-      lightBgAlt: "oklch(0.982 0 0)",
-    },
-    blue: {
-      accent: "oklch(0.72 0.09 252)",
-      accentLight: "oklch(0.76 0.08 252)",
-      accentPale: "oklch(0.958 0.035 252)",
-      link: "oklch(0.353 0.103 252)",
-      darkBg: "oklch(0.181 0.028 252)",
-      darkBgAlt: "oklch(0.277 0.077 252)",
-      lightBg: "oklch(0.989 0.008 252)",
-      lightBgAlt: "oklch(0.978 0.014 252)",
-    },
-    default: "blue",
-  },
+  // Theme colors live in DESIGN.md (generated into themes.generated.ts).
+  themes: { default: DEFAULT_THEME },
 
   nav: {
     links: [
@@ -85,7 +65,6 @@ const config: PortfolioConfig = {
             labelLng: 175,
           },
         ],
-        atmosphereColor: "oklch(0.72 0.09 252)",
         atmosphereIntensity: 15,
         autoRotateSpeed: 0.3,
 

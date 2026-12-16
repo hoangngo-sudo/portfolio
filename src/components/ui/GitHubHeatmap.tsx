@@ -2,6 +2,7 @@
 
 import type { YearContributionData } from "@/lib/github";
 import { colorToRgb } from "@/lib/color";
+import { useTheme } from "@/components/providers/ThemeProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AnimatePresence,
@@ -52,9 +53,6 @@ const DAY_LABEL_ROWS: { label: string; row: number }[] = [
   { label: "Fri", row: 5 },
 ];
 
-// Default matches the blue theme accent (deterministic SSR/hydration).
-const DEFAULT_ACCENT = "oklch(0.72 0.09 252)";
-
 interface TooltipData {
   date: string;
   count: number;
@@ -75,33 +73,9 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
   // only appears for settled cells (prevents tooltip on invisible cells).
   const settledCellsRef = useRef<Set<string>>(new Set());
 
-  // Read the accent colour directly from the CSS variable so we always match
-  // whatever <ThemeScript> applied before first paint.
-  // Initial value is deterministic (blue default) to avoid hydration mismatch.
-  // The effect reads the actual CSS value and updates asynchronously.
-  const [accentColor, setAccentColor] = useState<string>(DEFAULT_ACCENT);
-
-  useEffect(() => {
-    // Read the actual CSS variable value (may differ from default if user has
-    // a saved theme preference). Defer setState via queueMicrotask to avoid
-    // synchronous setState in effect body (React 19 strict linting).
-    const raw = getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent")
-      .trim();
-    if (raw && raw !== DEFAULT_ACCENT) {
-      queueMicrotask(() => setAccentColor(raw));
-    }
-
-    // Re-sync whenever the theme CSS variable changes at runtime
-    const observer = new MutationObserver(() => {
-      const updated = getComputedStyle(document.documentElement)
-        .getPropertyValue("--accent")
-        .trim();
-      if (updated) setAccentColor(updated);
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });
-    return () => observer.disconnect();
-  }, []);
+  // Cell colors follow the active theme: accent for activity, the primary
+  // text color at low opacity for empty days (reads on both card colors).
+  const { colors } = useTheme();
 
   // Tooltip visibility + data
   const [tooltipData, setTooltipData] = useState<TooltipData | null>(null);
@@ -138,22 +112,12 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
   const springY = useSpring(rawY, springCfg);
 
   // 5-stop opacity scale from the theme accent CSS variable
-  const rgb = colorToRgb(accentColor);
-  const shades = rgb
-    ? [
-        "rgba(255, 255, 255, 0.06)",                             // 0
-        `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)`,             // 1-2
-        `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.44)`,             // 3-5
-        `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.70)`,             // 6-8
-        `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1.00)`,             // 9+
-      ]
-    : [
-        "oklch(0.277 0.077 252)",
-        "oklch(0.374 0.131 252)",
-        "oklch(0.493 0.172 252)",
-        "oklch(0.72 0.09 252)",
-        "oklch(0.76 0.08 252)",
-      ];
+  const rgb = colorToRgb(colors.accent)!;
+  const ink = colorToRgb(colors.contentPrimary)!;
+  const shades = [
+    `rgba(${ink.r}, ${ink.g}, ${ink.b}, 0.08)`, // 0
+    ...[0.22, 0.44, 0.7, 1].map((a) => `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a})`), // 1-2, 3-5, 6-8, 9+
+  ];
 
   function getShade(count: number): string {
     if (count === 0) return shades[0];
@@ -200,7 +164,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
             {/* Inner: CSS translate for centering (compositor) + enter/exit animation */}
             <motion.div
               role="tooltip"
-              className="flex flex-col items-center text-xs text-text-primary"
+              className="flex flex-col items-center text-xs text-content-primary"
               style={{
                 // CSS `translate` is compositor-only and independent from Motion's `transform`
                 translate: "-50% -100%",
@@ -218,7 +182,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
                 transition: { ease: EASE_OUT_CUBIC, duration: 0.13 },
               }}
             >
-              <div className="rounded-md bg-dark-bg-alt px-2.5 py-1.5">
+              <div className="rounded-md bg-surface-raised px-2.5 py-1.5">
                 <span style={{ fontVariantNumeric: "tabular-nums" }}>
                   <AnimateNumber
                     transition={{
@@ -252,7 +216,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
                 </span>
               </div>
               {/* Triangle tip */}
-              <div className="-mt-px h-0 w-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-dark-bg-alt" />
+              <div className="-mt-px h-0 w-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-surface-raised" />
             </motion.div>
           </motion.div>
         )}
@@ -261,7 +225,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
       <div className="flex flex-col gap-2">
         {/* Year navigation header: label on left, nav buttons on right */}
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 text-xl font-bold" style={{ color: "var(--text-primary)" }}>
+          <span className="flex items-center gap-2 text-xl font-bold" style={{ color: "var(--content-primary)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="https://skillicons.dev/icons?i=github&theme=dark"
@@ -284,7 +248,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
                 haptic.trigger("light");
                 playClick();
               }}
-              className="flex items-center justify-center rounded-full size-8 bg-dark-bg-alt dm-elevation-2 text-text-primary transition-[colors,transform] duration-150 ease-out hover:bg-accent/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex items-center justify-center rounded-full size-8 bg-surface-raised elevation-2 text-content-primary transition-[colors,transform] duration-150 ease-out hover:bg-accent/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
             >
               <IconCaretLeftFillDuo18 size={14} />
             </button>
@@ -298,7 +262,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
                 haptic.trigger("light");
                 playClick();
               }}
-              className="flex items-center justify-center rounded-full size-8 bg-dark-bg-alt dm-elevation-2 text-text-primary transition-[colors,transform] duration-150 ease-out hover:bg-accent/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex items-center justify-center rounded-full size-8 bg-surface-raised elevation-2 text-content-primary transition-[colors,transform] duration-150 ease-out hover:bg-accent/10 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-30"
             >
               <IconCaretRightFillDuo18 size={14} />
             </button>
@@ -375,7 +339,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
                 x={x}
                 y={MONTH_LABEL_HEIGHT - 5}
                 fontSize={10}
-                fill="var(--text-muted-dark)"
+                fill="var(--content-tertiary)"
                 fontFamily="inherit"
               >
                 {label}
@@ -389,7 +353,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
                 x={0}
                 y={MONTH_LABEL_HEIGHT + row * CELL_STEP + CELL_SIZE - 1}
                 fontSize={10}
-                fill="var(--text-muted-dark)"
+                fill="var(--content-tertiary)"
                 fontFamily="inherit"
               >
                 {label}
@@ -448,7 +412,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
         </div>
 
         {/* Footer: contribution total + legend */}
-        <div className="flex flex-col gap-1.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-0" style={{ color: "var(--text-muted-dark)" }}>
+        <div className="flex flex-col gap-1.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-0" style={{ color: "var(--content-tertiary)" }}>
           <span style={{ fontVariantNumeric: "tabular-nums" }}>
             <AnimateNumber
               transition={{

@@ -23,11 +23,11 @@ export function GlobeCard({ config }: Props) {
   const { colors, theme } = useTheme();
 
   return (
-    <div className="w-full cursor-default rounded-2xl bg-light-bg-alt elevation-2">
+    <div className="w-full cursor-default rounded-2xl bg-surface-card elevation-2">
       <div className="flex flex-col overflow-hidden rounded-2xl">
         {/* Text at top */}
         <div className="px-6 pt-6 pb-2">
-          <h3 className="mt-1 text-xl font-bold text-ink-muted">
+          <h3 className="mt-1 text-xl font-bold text-content-tertiary">
             {config.heading}
           </h3>
         </div>
