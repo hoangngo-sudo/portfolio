@@ -102,7 +102,7 @@ export function ProjectDragCarousel({ items }: Props) {
       draggable={false}
       role="region"
       aria-label="Project carousel"
-      className="scrollbar-hide flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pb-1 select-none"
+      className="scrollbar-hide -mt-1 flex gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain pt-1 pb-1 select-none"
       style={{
         cursor: "grab",
         touchAction: "pan-x",
