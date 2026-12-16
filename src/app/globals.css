@@ -48,6 +48,13 @@ html {
   border-radius: 999px;
 }
 
+/* Flip a monochrome logo so it stays visible: black logos turn white on the
+   dark theme, white logos turn black on the light theme (tag icons). */
+:root:not([data-theme="light"]) .invert-in-dark,
+[data-theme="light"] .invert-in-light {
+  filter: invert(1);
+}
+
 /* Scrollbar hide utility */
 .scrollbar-hide {
   -ms-overflow-style: none;

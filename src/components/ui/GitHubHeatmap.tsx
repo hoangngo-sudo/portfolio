@@ -2,6 +2,7 @@
 
 import type { YearContributionData } from "@/lib/github";
 import { colorToRgb } from "@/lib/color";
+import { getIcon } from "@/lib/icons";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -226,15 +227,7 @@ export function GitHubHeatmap({ years }: GitHubHeatmapProps) {
         {/* Year navigation header: label on left, nav buttons on right */}
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-xl font-bold" style={{ color: "var(--content-primary)" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://skillicons.dev/icons?i=github&theme=dark"
-              alt=""
-              aria-hidden="true"
-              width={24}
-              height={24}
-              className="size-6"
-            />
+            {getIcon("github", 24)}
             GitHub
           </span>
           <div className="flex items-center gap-1.5">

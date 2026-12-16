@@ -5,7 +5,7 @@ import type { ProjectItem } from "@/types/config";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { ProjectCommitsWidget } from "@/components/ui/ProjectCommitsWidget";
 import { TagPill } from "@/components/ui/TagPill";
-import { getSkillIconId, getCustomIcon } from "@/lib/icons";
+import { getIcon } from "@/lib/icons";
 
 interface Props {
   items: ProjectItem[];
@@ -140,8 +140,7 @@ export function ProjectDragCarousel({ items }: Props) {
                 <TagPill
                   key={tag}
                   tag={tag}
-                  iconId={getSkillIconId(tag)}
-                  customIcon={getCustomIcon(tag)}
+                  icon={getIcon(tag)}
                 />
               ))}
             </div>
