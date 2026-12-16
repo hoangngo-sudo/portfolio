@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import config from "@/config/portfolio.config";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Chip } from "@/components/ui/Chip";
-import { SearchOverlay } from "@/components/ui/SearchOverlay";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { CardStack } from "@/components/ui/CardStack";
 import { StaggeredBlurText } from "@/components/ui/StaggeredBlurText";
@@ -44,7 +43,7 @@ const fadeInLate: Variants = {
 };
 
 export function HeroSection() {
-  const { meta, nav, features, hero } = config;
+  const { meta, nav, hero } = config;
   const shouldReduceMotion = useReducedMotion();
   const haptic = useWebHaptics();
   const clock = useLocalClock();
@@ -65,7 +64,10 @@ export function HeroSection() {
   const navContent = (
     <>
       {nav.links.map((link) => (
-        <div key={link.label} className="button-group__item">
+        <div
+          key={link.label}
+          className={link.highlight ? "rainbow-shell button-group__item" : "button-group__item"}
+        >
           <Chip
             label={link.label}
             href={link.href}
@@ -78,7 +80,6 @@ export function HeroSection() {
           />
         </div>
       ))}
-      {features.searchOverlay && <SearchOverlay />}
     </>
   );
 

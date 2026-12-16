@@ -103,7 +103,9 @@ html {
   filter: brightness(0.96);
 }
 
-/* Search rainbow glow shell */
+/* Rainbow glow shell: wraps the highlighted hero Chip (nav link with
+   highlight: true). --shell-rad matches Chip's rounded-lg so the glow
+   stays concentric with the chip inside it. */
 @property --rainbow-rotation {
   syntax: "<angle>";
   inherits: false;
@@ -115,51 +117,45 @@ html {
 }
 
 .rainbow-shell {
-  --shell-rad: 9999px;
+  --shell-rad: var(--radius-lg);
   --shell-pad: 6px;
   --shell-glow-rad: calc(var(--shell-rad) + var(--shell-pad));
   display: inline-block;
   position: relative;
   border-radius: var(--shell-glow-rad);
   padding: var(--shell-pad);
-  background: rgb(255 255 255 / 0.06);
+  background: var(--glow-shell);
   isolation: isolate;
 }
 
+/* Rotating glow. Every hue shares one OKLCH lightness and chroma (per theme,
+   from DESIGN.md), so no color reads heavier than another as it turns and the
+   glow stays even on all four sides. Hex stops first as a fallback for
+   browsers without oklch(). */
 .rainbow-shell::before {
   content: "";
   position: absolute;
   inset: 4px;
-  border-radius: var(--shell-glow-rad);
+  /* Concentric with the shell: 4px in, so 4px less radius. */
+  border-radius: calc(var(--shell-glow-rad) - 4px);
   background: conic-gradient(
     from var(--rainbow-rotation),
-    #8b5cf6,
-    #3b82f6,
-    #22c55e,
-    #eab308,
-    #f97316,
-    #ef4444,
-    #8b5cf6
+    #8b5cf6, #3b82f6, #22c55e, #eab308, #f97316, #ef4444, #8b5cf6
   );
-  filter: blur(8px);
+  background: conic-gradient(
+    in oklch from var(--rainbow-rotation),
+    oklch(var(--glow-lightness) var(--glow-chroma) 300),
+    oklch(var(--glow-lightness) var(--glow-chroma) 240),
+    oklch(var(--glow-lightness) var(--glow-chroma) 180),
+    oklch(var(--glow-lightness) var(--glow-chroma) 120),
+    oklch(var(--glow-lightness) var(--glow-chroma) 60),
+    oklch(var(--glow-lightness) var(--glow-chroma) 0),
+    oklch(var(--glow-lightness) var(--glow-chroma) -60)
+  );
+  filter: blur(var(--glow-blur));
   z-index: -2;
   animation: rainbow-rotate 5s linear infinite;
   will-change: filter;
-}
-
-.rainbow-shell::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: calc(var(--shell-glow-rad) + 1px);
-  background: radial-gradient(
-    circle at center,
-    transparent 70%,
-    rgb(100 100 100 / 0.08) 85%,
-    rgb(255 255 255 / 0.35) 97%,
-    rgb(255 255 255 / 0.35) 100%
-  );
-  z-index: -1;
 }
 
 /* Skeleton loading pulse */
@@ -180,7 +176,7 @@ html {
 
 @media (hover: hover) and (pointer: fine) {
   .rainbow-shell:hover::before {
-    filter: blur(12px);
+    filter: blur(calc(var(--glow-blur) + 4px));
   }
 }
 

@@ -34,6 +34,8 @@ export interface PortfolioConfig {
       href: string;
       external?: boolean;
       download?: string;
+      /** Wrap this link in the rainbow glow shell. Use on one link at most. */
+      highlight?: boolean;
     }>;
   };
 
@@ -51,7 +53,6 @@ export interface PortfolioConfig {
   };
 
   features: {
-    searchOverlay: boolean;
     scrollProgress: boolean;
     backToTop: boolean;
     githubHeatmap: boolean;

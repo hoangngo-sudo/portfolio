@@ -15,7 +15,7 @@ const config: PortfolioConfig = {
 
   nav: {
     links: [
-      { label: "Resume", href: "/resume" },
+      { label: "Resume", href: "/resume", highlight: true },
       { label: "About Me", href: "#synopsis" },
       { label: "Projects", href: "#projects" },
       { label: "Skills", href: "#skills" },
@@ -243,7 +243,6 @@ const config: PortfolioConfig = {
   },
 
   features: {
-    searchOverlay: true,
     scrollProgress: true,
     backToTop: true,
     githubHeatmap: true,

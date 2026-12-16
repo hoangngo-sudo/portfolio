@@ -51,6 +51,11 @@ themes:
         inset 0 1px 0 0 {shadow.dark-highlight}, inset 0 0 0 1px {shadow.dark-ring},
         0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 1px -0.5px {shadow.dark-drop},
         0 3px 3px -1.5px {shadow.dark-drop}
+    vars:
+      glow-lightness: 0.72
+      glow-chroma: 0.15
+      glow-blur: 8px
+      glow-shell: oklch(1 0 0 / 0.06)
     contrast-more:
       content-tertiary: "{gray.300}"
   light:
@@ -74,6 +79,11 @@ themes:
       elevation-2: >-
         0 0 0 1px {shadow.light}, 0 1px 1px -0.5px {shadow.light},
         0 3px 3px -1.5px {shadow.light}
+    vars:
+      glow-lightness: 0.7
+      glow-chroma: 0.2
+      glow-blur: 7px
+      glow-shell: oklch(0.21 0 0 / 0.05)
     contrast-more:
       content-tertiary: "{gray.650}"
 
@@ -144,6 +154,18 @@ Contrast on surface / surface-card. Dark theme, then light theme.
   - Avoid: Anywhere that is not on a photo. Use `content-primary`.
 - Button text is white (`.btn-natural`), because `surface-button` is dark in
   both themes (15.8:1).
+
+## Rainbow glow shell
+
+`.rainbow-shell` wraps the one highlighted nav chip. Its per-theme values live in
+`themes.*.vars`:
+
+- **glow-lightness** / **glow-chroma**: every hue of the rotating rainbow uses the
+  same OKLCH lightness and chroma, so no color looks heavier than another as it
+  turns. Light uses more chroma and a little less lightness so the glow still
+  shows against a white page.
+- **glow-blur**: how far the glow spreads past the shell.
+- **glow-shell**: the shell's tint. It has no rim; the glow alone defines its edge.
 
 ## Accent
 
