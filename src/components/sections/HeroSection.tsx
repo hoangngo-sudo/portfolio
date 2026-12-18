@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import { usePathname } from "next/navigation";
 import config from "@/config/portfolio.config";
@@ -47,6 +47,8 @@ export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
   const haptic = useWebHaptics();
   const clock = useLocalClock();
+  /* Frame the desktop photos can be dragged within. */
+  const sectionRef = useRef<HTMLElement>(null);
 
   const pathname = usePathname();
 
@@ -85,6 +87,7 @@ export function HeroSection() {
 
   return (
     <section
+      ref={sectionRef}
       key={pathname}
       className="relative flex min-h-screen flex-col items-center justify-center bg-surface px-[5%] py-16 text-center">
       {/* ThemeToggle */}
@@ -144,7 +147,7 @@ export function HeroSection() {
           initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"
         >
-          <PhotoGallery photos={hero.desktopPhotos} animationDelay={0} />
+          <PhotoGallery photos={hero.desktopPhotos} animationDelay={0} boundsRef={sectionRef} />
         </motion.div>
 
         {/* Mobile card stack: same tier as gallery */}

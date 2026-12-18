@@ -1,19 +1,29 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { RefObject } from "react";
 import { Photo } from "@/components/ui/Photo";
 import type { DesktopPhoto } from "@/types/config";
 
 interface PhotoGalleryProps {
   photos: DesktopPhoto[];
   animationDelay?: number;
+  /** Frame the photos can be dragged within (the hero section). */
+  boundsRef?: RefObject<HTMLElement | null>;
 }
 
 export function PhotoGallery({
   photos,
   animationDelay = 0.5,
+  boundsRef,
 }: PhotoGalleryProps) {
+  /* Each wrapper is its own stacking context, so the hovered or dragged
+     photo is lifted here, on the wrapper, not on the photo. */
+  const [raisedSrc, setRaisedSrc] = useState<string | null>(null);
+  const handleRaisedChange = useCallback((src: string, raised: boolean) => {
+    setRaisedSrc((current) => (raised ? src : current === src ? null : current));
+  }, []);
   const [isVisible, setIsVisible] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const shouldReduceMotion = useReducedMotion();
@@ -90,7 +100,7 @@ export function PhotoGallery({
                 <motion.div
                   key={photo.src}
                   className="absolute left-0 top-0"
-                  style={{ zIndex: photo.zIndex }}
+                  style={{ zIndex: raisedSrc === photo.src ? 100 : photo.zIndex }}
                   variants={photoVariants}
                   custom={{ x: photo.x, y: photo.y, order }}
                 >
@@ -101,6 +111,8 @@ export function PhotoGallery({
                     alt="Photo"
                     direction={photo.direction}
                     label={photo.label}
+                    boundsRef={boundsRef}
+                    onRaisedChange={(raised) => handleRaisedChange(photo.src, raised)}
                   />
                 </motion.div>
               );
