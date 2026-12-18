@@ -24,5 +24,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 - Use pnpm. `@motionplus/*` and `@aiforui/*` install from private registries (see `.npmrc`), which need `MOTION_TOKEN` set in your environment. `dev` and `build` load `.env.local`; without `GITHUB_TOKEN` there, the heatmap shows placeholder data.
 - Before committing, run `pnpm typecheck`, `pnpm test`, `npx tsx scripts/ds-theme.ts --check` and `pnpm build`.
-- `pnpm lint` already reports 6 errors and 3 warnings, in AudioProvider, Chip, Globe3D, MapPinAvatar, SkylineBackground and ThemeScript. Don't add new ones.
+- `pnpm lint` reports 0 errors and 3 known warnings, in MapPinAvatar, SkylineBackground and ThemeScript. Keep it at 0 errors and don't add new warnings.
 - `src/lib/*.test.ts` is gitignored, so tests there run locally but aren't committed.

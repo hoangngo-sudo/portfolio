@@ -1,7 +1,7 @@
 "use client";
 
 import { SoundProvider } from "@web-kits/audio/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 const STORAGE_KEY_ENABLED = "portfolio-audio-enabled";
 const STORAGE_KEY_VOLUME = "portfolio-audio-volume";
@@ -17,17 +17,11 @@ function readInitial<T>(key: string, fallback: T): T {
 }
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
+  /* The initializers run in the browser too (hydration included), so they
+     already read the saved settings. Neither value is rendered to the DOM,
+     so reading them here can't cause a hydration mismatch. */
   const [enabled, setEnabled] = useState(() => readInitial(STORAGE_KEY_ENABLED, true));
   const [volume, setVolume] = useState(() => readInitial(STORAGE_KEY_VOLUME, 0.6));
-
-  // Sync with localStorage after hydration
-  useEffect(() => {
-    const storedEnabled = readInitial(STORAGE_KEY_ENABLED, true);
-    const storedVolume = readInitial(STORAGE_KEY_VOLUME, 0.6);
-    if (storedEnabled !== enabled) setEnabled(storedEnabled);
-    if (storedVolume !== volume) setVolume(storedVolume);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleEnabledChange = useCallback((v: boolean) => {
     setEnabled(v);

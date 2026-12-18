@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import type { MouseEventHandler, ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useSound } from "@web-kits/audio/react";
@@ -27,9 +27,11 @@ interface ChipProps {
  * First render is a plain element with no animation to avoid
  * slide-in/scale-in on initial page load.
  */
+const noopSubscribe = () => () => {};
+
 function AnimatedIcon({ icon, iconKey, reduced }: { icon: ReactNode; iconKey?: string; reduced: boolean }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => { setReady(true); }, []);
+  /* false on the server and during hydration, true once hydrated. */
+  const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   if (!icon) return null;
   if (!ready) {

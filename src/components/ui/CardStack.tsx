@@ -6,21 +6,28 @@
  * Read top-to-bottom. All timing is spring-driven.
  *
  *      0ms   cards at rest in fan spread (visible variant)
- *    drag    active card tracks pointer freely (dragElastic)
+ *    drag    top card tracks pointer freely (dragElastic)
  *  release   below threshold → springs back to rest
  *  release   above threshold → paginate (rotate indices array)
- *              exit variant fades + scales down the old top
- *              visible variant springs the new arrangement
+ *              the swiped card springs from where it was dropped
+ *              to the back position, all on the slower x spring
+ *              the rest spring up one position each
  *              x uses a slower spring than scale/y for organic
  *              "tuck under" cascade as cards rearrange
- *   zIndex   delayed by 50ms so the exiting card renders
- *            above the new top card during the transition
+ *   zIndex   every card's zIndex waits 800ms, so the swiped card
+ *            stays on top for the whole fly-back, then drops behind
+ *
+ * Each photo is ONE element with a stable key for its whole life.
+ * Re-keying a card to force an exit animation mounted a second copy
+ * of the same photo at the back: two overlapping shadows that
+ * lightened when the old copy unmounted, and a skeleton flash on the
+ * fresh <img>. Rendering in a fixed DOM order (images order, not
+ * stack order) also means React never moves a node.
  */
 
 import {
   animate,
   motion,
-  AnimatePresence,
   useReducedMotion,
 } from "motion/react";
 import type { PanInfo } from "motion/react";
@@ -44,12 +51,9 @@ const SETTINGS = {
   /* drag + swipe */
   dragElastic:              0.7,
   swipeConfidenceThreshold: 10000,
-  /* zIndex delay MUST match x spring so the card stays
-     on top during the entire fly-back, then drops behind
-     after landing at the back of the stack. */
-  /* zIndex delay MUST match x spring so the card stays
-     on top during the entire fly-back, then drops behind
-     after landing at the back of the stack. */
+  /* zIndex hold MUST match the x spring so the swiped card
+     stays on top during the entire fly-back, then drops
+     behind after landing at the back of the stack. */
   zIndexDelay: 0.8,
 };
 
@@ -69,44 +73,43 @@ const POSITION = {
 const swipePower = (offset: number, velocity: number) =>
   Math.abs(offset) * velocity;
 
-/** Build the variants object. `custom` is the position index
- *  in the `indices` array (0 = top card). */
+interface CardCustom {
+  /** Position in the stack, 0 = top card. */
+  i: number;
+  /** True for the card that was just swiped and is flying to the back. */
+  tucking: boolean;
+}
+
+/** Build the variants object. `custom` carries the stack position
+ *  and whether this card is the one tucking to the back. */
 const createCardVariants = (reduced: boolean) => ({
-  visible: (i: number) => ({
-    opacity:  1,
-    zIndex:   POSITION.zIndex[i] ?? 1,
-    scale:    POSITION.scale[i] ?? 0.78,
-    y:        POSITION.y[i] ?? 18,
-    rotate:   POSITION.rotate[i] ?? 9,
-    x:        POSITION.x[i] ?? 72,
-    transition: reduced
-      ? { duration: 0 }
-      : {
-          zIndex: { delay: SETTINGS.zIndexDelay },
-          scale:  { type: "spring", duration: SETTINGS.springDuration, bounce: SETTINGS.springBounce },
-          y:      { type: "spring", duration: SETTINGS.springDuration, bounce: SETTINGS.springBounce },
-          rotate: { type: "spring", duration: SETTINGS.springDuration, bounce: SETTINGS.springBounce },
-          x:      { type: "spring", duration: SETTINGS.xSpringDuration, bounce: SETTINGS.xSpringBounce },
-        },
-  }),
-  /* Exit: card slides to the back position, stays fully
-     opaque so the slide is visible, then tucks behind. */
-  exit: () => ({
-    opacity: 1,
-    scale:   POSITION.scale[POSITION.scale.length - 1] ?? 0.85,
-    y:       POSITION.y[POSITION.y.length - 1] ?? 18,
-    rotate:  POSITION.rotate[POSITION.rotate.length - 1] ?? 9,
-    x:       POSITION.x[POSITION.x.length - 1] ?? 72,
-    zIndex:  0,
-    transition: reduced
-      ? { duration: 0 }
-      : {
-          scale:   { type: "spring", duration: SETTINGS.xSpringDuration, bounce: SETTINGS.xSpringBounce },
-          y:       { type: "spring", duration: SETTINGS.xSpringDuration, bounce: SETTINGS.xSpringBounce },
-          rotate:  { type: "spring", duration: SETTINGS.xSpringDuration, bounce: SETTINGS.xSpringBounce },
-          x:       { type: "spring", duration: SETTINGS.xSpringDuration, bounce: SETTINGS.xSpringBounce },
-        },
-  }),
+  visible: ({ i, tucking }: CardCustom) => {
+    const snappy = { type: "spring", duration: SETTINGS.springDuration, bounce: SETTINGS.springBounce } as const;
+    const slow = { type: "spring", duration: SETTINGS.xSpringDuration, bounce: SETTINGS.xSpringBounce } as const;
+    /* The tucking card travels the furthest, so every property
+       rides the slower x spring, like the old exit did. */
+    const body = tucking ? slow : snappy;
+    return {
+      opacity:  1,
+      zIndex:   POSITION.zIndex[i] ?? 1,
+      scale:    POSITION.scale[i] ?? 0.78,
+      y:        POSITION.y[i] ?? 18,
+      rotate:   POSITION.rotate[i] ?? 9,
+      x:        POSITION.x[i] ?? 72,
+      transition: reduced
+        ? { duration: 0 }
+        : {
+            /* Every card waits, so the swiped card keeps zIndex 5
+               above the stack until it lands, then the order swaps
+               all at once. */
+            zIndex: { delay: SETTINGS.zIndexDelay },
+            scale:  body,
+            y:      body,
+            rotate: body,
+            x:      slow,
+          },
+    };
+  },
 });
 
 interface CardStackProps {
@@ -125,16 +128,13 @@ export function CardStack({ images }: CardStackProps) {
     images.map((_, i) => i),
   );
 
-  /* Each card gets a token that increments when it's swiped.
-     Changing the token forces AnimatePresence to exit the
-     old key → exit variant slides from drag position to back. */
-  const [tokens, setTokens] = useState<Record<string, number>>({});
+  /* Image index of the card most recently swiped to the back. */
+  const [tucking, setTucking] = useState<number | null>(null);
 
   const paginate = () => {
     haptic.trigger("light");
     playPop();
-    const topSrc = images[indices[0]].src;
-    setTokens((prev) => ({ ...prev, [topSrc]: (prev[topSrc] ?? 0) + 1 }));
+    setTucking(indices[0]);
     setIndices((prev) => [...prev.slice(1), prev[0]]);
   };
 
@@ -145,18 +145,17 @@ export function CardStack({ images }: CardStackProps) {
       className="relative aspect-square w-[clamp(150px,45vw,200px)]"
       style={{ perspective: "400px" }}
     >
-      <AnimatePresence initial={false}>
-        {indices.map((imageIndex, i) => (
-          <StackCard
-            key={`${images[imageIndex].src}-${tokens[images[imageIndex].src] ?? 0}`}
-            image={images[imageIndex]}
-            position={i}
-            totalImages={images.length}
-            cardVariants={cardVariants}
-            onPaginate={paginate}
-          />
-        ))}
-      </AnimatePresence>
+      {images.map((image, imageIndex) => (
+        <StackCard
+          key={image.src}
+          image={image}
+          position={indices.indexOf(imageIndex)}
+          tucking={imageIndex === tucking}
+          totalImages={images.length}
+          cardVariants={cardVariants}
+          onPaginate={paginate}
+        />
+      ))}
     </div>
   );
 }
@@ -164,6 +163,7 @@ export function CardStack({ images }: CardStackProps) {
 interface StackCardProps {
   image: MobilePhoto;
   position: number;
+  tucking: boolean;
   totalImages: number;
   cardVariants: ReturnType<typeof createCardVariants>;
   onPaginate: () => void;
@@ -172,6 +172,7 @@ interface StackCardProps {
 function StackCard({
   image,
   position,
+  tucking,
   totalImages,
   cardVariants,
   onPaginate,
@@ -187,8 +188,9 @@ function StackCard({
       swipe < -SETTINGS.swipeConfidenceThreshold ||
       swipe > SETTINGS.swipeConfidenceThreshold
     ) {
-      /* Above threshold: paginate → token changes → AnimatePresence
-         exits old key → exit variant slides from drag position to back. */
+      /* Above threshold: paginate → this card's position becomes the
+         back one, and the visible variant springs it there from where
+         it was dropped. */
       onPaginate();
       return;
     }
@@ -204,13 +206,12 @@ function StackCard({
   return (
     <motion.li
       ref={liRef}
-      className="absolute inset-0 list-none overflow-hidden rounded-[10px] drop-shadow-[1px_3px_5px_rgba(0,0,0,0.3)] will-change-[transform,opacity]"
-      custom={position}
+      className="elevation-2 absolute inset-0 list-none overflow-hidden rounded-[10px] will-change-transform"
+      custom={{ i: position, tucking }}
       variants={cardVariants}
-      initial="exit"
+      initial={false}
       animate="visible"
-      exit="exit"
-      drag
+      drag={position === 0}
       dragElastic={SETTINGS.dragElastic}
       onDragEnd={handleDragEnd}
       aria-label={`Photo ${position + 1} of ${totalImages}`}

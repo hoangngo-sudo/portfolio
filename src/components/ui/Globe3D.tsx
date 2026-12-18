@@ -99,17 +99,22 @@ export function Globe3D({
   const prefersReducedMotion = useReducedMotion();
   const haptic = useWebHaptics();
   const hapticRef = useRef(haptic);
-  hapticRef.current = haptic;
 
   const playClick = useSound(click);
   const playPop = useSound(pop);
   const playHover = useSound(hover);
   const clickRef = useRef(playClick);
-  clickRef.current = playClick;
   const popRef = useRef(playPop);
-  popRef.current = playPop;
   const hoverRef = useRef(playHover);
-  hoverRef.current = playHover;
+
+  /* Keep the latest haptic/sound callbacks for the canvas handlers.
+     Written after each commit, since refs must not change during render. */
+  useEffect(() => {
+    hapticRef.current = haptic;
+    clickRef.current = playClick;
+    popRef.current = playPop;
+    hoverRef.current = playHover;
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
